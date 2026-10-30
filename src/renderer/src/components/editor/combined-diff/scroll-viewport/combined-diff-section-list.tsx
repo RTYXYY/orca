@@ -8,6 +8,7 @@ import { joinGitFilePath } from '@/lib/path'
 import type { OpenFile } from '@/store/slices/editor/types/open-file'
 import type { DiffComment } from '../../../../../../shared/file-review/diff-comment-types'
 import type { DiffCommentOwner } from '@/store/slices/diff-comments/diff-comment-owner'
+import type { DecoratedDiffComment } from '@/components/diff-comments/decorated-diff-comment'
 import { DiffSectionItem } from '../../diff/sections/DiffSectionItem'
 import type { DiffSectionItemProps } from '../../diff/sections/diff-section-item-props'
 import { DiffNotesSendMenu } from '../../diff/review/DiffNotesSendMenu'
@@ -18,6 +19,7 @@ import { useOpenFileNewModelLineEnding } from '../../model-lifetime/buffer-text/
 
 export function CombinedDiffSectionList({
   activeGroupId,
+  bitbucketInlineComments,
   canOpenWorkspaceFileBrowserForPath,
   commentOwner,
   diffCommentsForWorktree,
@@ -48,6 +50,7 @@ export function CombinedDiffSectionList({
   virtualizer
 }: {
   activeGroupId: string | undefined
+  bitbucketInlineComments?: readonly DecoratedDiffComment[]
   canOpenWorkspaceFileBrowserForPath: (path: string) => boolean
   commentOwner: DiffCommentOwner | null
   diffCommentsForWorktree: DiffComment[]
@@ -157,6 +160,9 @@ export function CombinedDiffSectionList({
                   worktreeId={file.worktreeId}
                   noteSource={file}
                   newModelLineEnding={newModelLineEnding}
+                  inlineComments={bitbucketInlineComments?.filter(
+                    (comment) => comment.filePath === section.path
+                  )}
                   loadSection={loadSection}
                   loadDeferredSection={loadDeferredSection}
                   retrySection={retrySection}

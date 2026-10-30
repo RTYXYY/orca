@@ -43,6 +43,7 @@ import { useCombinedDiffSectionActions } from './review-controls/use-combined-di
 import { useCombinedDiffViewPreferences } from './review-controls/use-combined-diff-view-preferences'
 import { useDocumentDarkTheme } from '@/hooks/theme/use-document-dark-theme'
 import { appStoreActions } from '@/store/actions'
+import { useBitbucketPRDiffComments } from './use-bitbucket-pr-diff-comments'
 
 export default function CombinedDiffViewer({
   file,
@@ -77,6 +78,8 @@ export default function CombinedDiffViewer({
   const updateSettings = appStoreActions.updateSettings
   // The notes of the copy this diff was read from (the file's server when it names one).
   const notesView = useVisibleWorktreeDiffComments(file.worktreeId, file)
+  // Why: Bitbucket DC PR comments render on the branch diff like GitHub's PR files tab.
+  const bitbucketPRComments = useBitbucketPRDiffComments(file.worktreeId)
   const activeGroupId = useAppStoreEntry('activeGroupIdByWorktree', file.worktreeId)
   const canOpenWorkspaceFileBrowserForPath = useWorkspaceFileBrowserActionPredicate(file.worktreeId)
   const isDark = useDocumentDarkTheme()
@@ -383,6 +386,7 @@ export default function CombinedDiffViewer({
         />
         <CombinedDiffSectionList
           activeGroupId={activeGroupId}
+          bitbucketInlineComments={bitbucketPRComments.inlineComments}
           canOpenWorkspaceFileBrowserForPath={canOpenWorkspaceFileBrowserForPath}
           commentOwner={notesView.owner}
           diffCommentsForWorktree={notesView.comments}

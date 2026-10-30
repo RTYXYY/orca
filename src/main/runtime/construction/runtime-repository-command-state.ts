@@ -22,6 +22,7 @@ import {
   LazyRuntimeGitLabMutationCommands,
   LazyRuntimeGitLabQueryCommands
 } from '../integrations/gitlab/lazy-runtime-gitlab-commands'
+import { RuntimeBitbucketMutationCommands } from '../runtime-bitbucket-mutation-commands'
 import { recordGitLabProjectRecent } from '../../gitlab/projects/gitlab-project-recents'
 import {
   LazyRuntimeGitHubIssueCommentCommands,
@@ -237,6 +238,11 @@ export abstract class OrcaRuntimeWithRepositoryCommands extends OrcaRuntimeWithF
   })
 
   protected readonly gitLabMutationCommands = new LazyRuntimeGitLabMutationCommands({
+    resolveRepo: (selector) => this.resolveRepoSelector(selector),
+    getLocalGitArgs: (repo) => this.getLocalGitExecutionOptionArgs(repo)
+  })
+
+  protected readonly bitbucketMutationCommands = new RuntimeBitbucketMutationCommands({
     resolveRepo: (selector) => this.resolveRepoSelector(selector),
     getLocalGitArgs: (repo) => this.getLocalGitExecutionOptionArgs(repo)
   })

@@ -23,6 +23,7 @@ export const HOST_OPERATION_OWNERSHIP = {
   automation: 'host',
   bots: 'host',
   browser: 'host',
+  bitbucket: 'credential',
   clipboard: 'host',
   computer: 'host',
   connector: 'host',

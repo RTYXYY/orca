@@ -974,6 +974,13 @@ import {
 } from './skills/skills-params'
 import { BitbucketConnectParams } from './source-control/bitbucket-params'
 import {
+  BitbucketMergePr,
+  BitbucketPRCommentReply,
+  BitbucketPRComments,
+  BitbucketPRLineComment,
+  BitbucketPRList
+} from './bitbucket-params'
+import {
   GitAbortOperation,
   GitBlame,
   GitBranchCompare,
@@ -1490,6 +1497,11 @@ export const RPC_PARAMS_BY_METHOD = {
   'automation.runs': AutomationRuns,
   'automation.show': AutomationId,
   'automation.update': AutomationUpdate,
+  'bitbucket.addPRCommentReply': BitbucketPRCommentReply,
+  'bitbucket.addPRLineComment': BitbucketPRLineComment,
+  'bitbucket.listPRs': BitbucketPRList,
+  'bitbucket.mergePR': BitbucketMergePr,
+  'bitbucket.prComments': BitbucketPRComments,
   'bitbucket.connect': BitbucketConnectParams,
   'bitbucket.disconnect': null,
   'bitbucket.status': null,
