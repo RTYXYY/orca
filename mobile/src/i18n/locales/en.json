@@ -6069,7 +6069,13 @@
       "noMergedPullRequests": "No merged pull requests",
       "noOpenIssues": "No open issues",
       "noOpenPullRequests": "No open pull requests",
-      "nothingForYou": "Nothing assigned to you"
+      "nothingForYou": "Nothing assigned to you",
+      "noJiraTasks": "No Jira tasks",
+      "assignedSubtitle": "Unresolved issues assigned to you",
+      "reportedSubtitle": "Unresolved issues you reported",
+      "allSubtitle": "Unresolved issues across the selected sites",
+      "doneSubtitle": "Your recently resolved issues",
+      "noBitbucketTasks": "No Bitbucket tasks"
     },
     "tasksCreateDrawers": {
       "repository": "Repository",

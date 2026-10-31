@@ -5,6 +5,7 @@ import type { TasksView, TaskState } from './task-view'
 export const PROVIDER_LABELS: Record<TaskProvider, string> = {
   github: 'GitHub',
   gitlab: 'GitLab',
+  bitbucket: 'Bitbucket',
   linear: 'Linear',
   jira: 'Jira'
 }

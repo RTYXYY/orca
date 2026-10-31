@@ -1,7 +1,7 @@
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 
-export type RepoBackedTaskEmptyStateProvider = 'github' | 'gitlab'
+export type RepoBackedTaskEmptyStateProvider = 'github' | 'gitlab' | 'bitbucket'
 
 export type RepoBackedTaskEmptyState = {
   title: string
@@ -37,6 +37,18 @@ export function getRepoBackedTaskEmptyState(
       description: t(
         'auto.components.taskPageEmptyState.changeQueryDescription',
         'Change the query or clear it.'
+      )
+    }
+  }
+  if (args.provider === 'bitbucket') {
+    return {
+      title: translate(
+        'auto.components.taskPageEmptyState.noBitbucketPRsTitle',
+        'No Bitbucket pull requests'
+      ),
+      description: translate(
+        'auto.components.taskPageEmptyState.noBitbucketPRsDescription',
+        'No Bitbucket Data Center pull requests match this filter.'
       )
     }
   }

@@ -15,6 +15,9 @@ export function taskPageShownSource(
     normalizeVisibleTaskProviders(state.settings?.visibleTaskProviders),
     {
       gitlabInstalled: state.preflightStatus?.glab?.installed === true,
+      bitbucketConnected:
+        state.preflightStatus?.bitbucket?.configured === true &&
+        state.preflightStatus.bitbucket.authenticated === true,
       linearConnected: state.linearStatus?.connected === true
     },
     state.settings?.defaultTaskSource
