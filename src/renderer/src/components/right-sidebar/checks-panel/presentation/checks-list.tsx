@@ -37,6 +37,7 @@ export function ChecksList(
     checks,
     pipelineCheck,
     checksError,
+    checksEmptyMessage,
     checksLoading,
     loadingSkeleton,
     checksRead = true,
@@ -146,10 +147,11 @@ export function ChecksList(
       ) : checks.length === 0 ? (
         checksRead && (
           <div className="px-4 py-8 text-[11px] text-muted-foreground">
-            {t(
-              'auto.components.right.sidebar.checks.panel.content.991f50c7e4',
-              'No checks configured'
-            )}
+            {checksEmptyMessage ??
+              t(
+                'auto.components.right.sidebar.checks.panel.content.991f50c7e4',
+                'No checks configured'
+              )}
           </div>
         )
       ) : !checksExpanded ? null : (

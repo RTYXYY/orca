@@ -36,6 +36,7 @@ export function useChecksPanelManualRefresh(model: ChecksPanelManualRefreshInput
   const {
     activeConnectionId,
     activeGitLabReview,
+    activeBitbucketReview,
     activeWorktreeId,
     activeWorktreePath,
     activeWorktreePushTarget,
@@ -103,15 +104,14 @@ export function useChecksPanelManualRefresh(model: ChecksPanelManualRefreshInput
     const refreshProvider = checksPanelManualRefreshProvider(model)
     let refreshOutcome = 'started'
     setIsRefreshing(true)
-    recordChecksPanelPRRefreshBreadcrumb({
-      event: 'start',
+    const breadcrumbBase = () => ({
       provider: refreshProvider,
       repoId: repo.id,
       worktreeId: activeWorktreeId,
       branch,
       prCacheKey,
-      prNumber: activeGitLabReview?.number ?? prNumber,
-      prState: activeGitLabReview?.state ?? pr?.state,
+      prNumber: activeGitLabReview?.number ?? activeBitbucketReview?.number ?? prNumber,
+      prState: activeGitLabReview?.state ?? activeBitbucketReview?.state ?? pr?.state,
       prChecksStatus: pr?.checksStatus,
       refreshState: prCacheKey ? useAppStore.getState().prRefreshStates[prCacheKey] : null
     })
@@ -375,6 +375,7 @@ export function useChecksPanelManualRefresh(model: ChecksPanelManualRefreshInput
     activeWorktreeId,
     activeWorktreePath,
     activeWorktreePushTarget,
+    activeBitbucketReview,
     activeGitLabReview,
     prNumber,
     pr?.checksStatus,

@@ -48,6 +48,7 @@ export type ChecksPanelActiveContentModel = Pick<
     ChecksPanelContextState,
     | 'activeConflictReview'
     | 'activeGitLabReview'
+    | 'activeBitbucketReview'
     | 'activeReview'
     | 'pr'
     | 'setChecksPanelContentRef'

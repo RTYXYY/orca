@@ -26,6 +26,7 @@ import { isDetailedChecksPanelReviewProvider } from '../review-state/checks-pane
 import type { ChecksPanelActiveContentModel } from './active-content-props'
 import { ChecksPanelReviewHeader } from './review-header'
 import { SummaryOnlyHostedReviewChecks } from './summary-only-review-section'
+import { BitbucketPRTasksSection } from '../../BitbucketPRTasksSection'
 
 export function ChecksPanelActiveContent({
   model,
@@ -45,6 +46,7 @@ export function ChecksPanelActiveContent({
     activeConnectionId,
     activeConflictReview,
     activeGitLabReview,
+    activeBitbucketReview,
     activeReview,
     activeSourceControlLaunchPlatform,
     activeWorktree,
@@ -218,6 +220,13 @@ export function ChecksPanelActiveContent({
             onRefreshReview={refreshHostedReviewAfterMutation}
           />
         )}
+        {activeReview.provider === 'bitbucket' && activeWorktree && repo && (
+          <BitbucketPRTasksSection
+            repo={repo}
+            prNumber={activeReview.number}
+            refreshKey={stateRequestKey ?? String(activeReview.number)}
+          />
+        )}
       </div>
 
       {isDetailedReviewProvider && shouldShowReviewTriageStrip && sourceControlAiActionsVisible && (
@@ -259,6 +268,14 @@ export function ChecksPanelActiveContent({
             <ChecksList
               checks={checks}
               pipelineCheck={gitLabPipelineCheck}
+              checksEmptyMessage={
+                activeBitbucketReview
+                  ? t(
+                      'auto.components.right.sidebar.checks.panel.content.noBuildStatusReported',
+                      'No build status reported'
+                    )
+                  : undefined
+              }
               checksError={manualRefreshError ? null : checksError}
               checksLoading={checksLoading}
               loadingSkeleton={coldChecks}
@@ -313,11 +330,11 @@ export function ChecksPanelActiveContent({
             selectionClearRequest={commentsSelectionClearRequest}
             resolveCommentsWithAIDisabled={Boolean(resolveCommentsWithAIDisabledReason)}
             resolveCommentsWithAIDisabledReason={resolveCommentsWithAIDisabledReason}
-            onAddComment={pr ? handleAddPRComment : undefined}
+            onAddComment={pr || activeBitbucketReview ? handleAddPRComment : undefined}
             onResolveSelectedCommentsWithAI={
               sourceControlAiActionsVisible ? handleResolveCommentsWithAI : undefined
             }
-            onReply={pr ? handleReplyToComment : undefined}
+            onReply={pr || activeBitbucketReview ? handleReplyToComment : undefined}
             onResolve={pr || activeGitLabReview ? handleResolve : undefined}
             onEditComment={pr ? handleEditComment : undefined}
             onDeleteComment={pr ? handleDeleteComment : undefined}

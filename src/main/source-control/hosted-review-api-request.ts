@@ -37,6 +37,10 @@ export async function requestHostedReviewJson<T>(
         status: response.status
       })
     }
+    // Why: DC's DELETE participation answers 204 with no body; json() on empty text throws.
+    if (response.status === 204) {
+      return {} as T
+    }
     try {
       return (await response.json()) as T
     } catch (error) {
