@@ -5,19 +5,15 @@ import type {
   HostedReviewInfo,
   HostedReviewProvider
 } from '../../shared/source-control/hosted-review/hosted-review-contracts'
-import { getGitHubPRLookupRateLimitBlock } from '../github/client/lookup/pr-lookup-rate-limit'
-import { getPRForBranchOutcome } from '../github/client/lookup/pr-for-branch-outcome'
-import { getRepoSlug } from '../github/client/fetch/repo-slug-upstream'
 import {
   mapAzureDevOpsReview,
-  mapBitbucketReview,
   mapGiteaReview,
   mapGitHubReview,
   mapGitLabReview
 } from './forge-review-mappers'
-import { hostedReviewSshConnectionId } from './hosted-review-execution-host'
+import { bitbucketForgeProvider } from './bitbucket-forge-provider'
+import { forgeConnectionId, hostedReviewExecutionArgs } from './forge-provider-execution'
 import {
-  hasHostedReviewLocalGitOptions,
   getHostedReviewLocalGitOptions,
   type HostedReviewExecutionOptions
 } from './hosted-review-git-options'
@@ -56,19 +52,6 @@ export type ForgeProvider = {
     executionHostId: ExecutionHostId,
     options?: HostedReviewExecutionOptions
   ): Promise<CreateHostedReviewResult>
-}
-
-/** Forge CLIs/API clients run here; only their Git reads route to SSH. */
-function forgeConnectionId(context: ForgeProviderRepositoryContext): string | null {
-  return hostedReviewSshConnectionId(context.executionHostId)
-}
-
-function hostedReviewExecutionArgs(
-  options: HostedReviewExecutionOptions
-): [] | [HostedReviewExecutionOptions] {
-  return hasHostedReviewLocalGitOptions(options)
-    ? [{ localGitExecOptions: getHostedReviewLocalGitOptions(options) }]
-    : []
 }
 
 const gitLabForgeProvider = {
@@ -189,41 +172,6 @@ const gitHubForgeProvider = {
     (await import('../github/client/create/create-github-pull-request')).createGitHubPullRequest(
       ...args
     )
-} satisfies ForgeProvider
-
-const bitbucketForgeProvider = {
-  id: 'bitbucket',
-  supportsReviewCreation: true,
-  resolveRepository: async (context) =>
-    (await import('../bitbucket/client')).getBitbucketRepoSlug(
-      context.repoPath,
-      forgeConnectionId(context),
-      ...hostedReviewExecutionArgs(context)
-    ),
-  async getReviewForBranch(input) {
-    // Lookup failure is unavailable, never proof no review exists.
-    const { getBitbucketPullRequestForBranchOrThrow } = await import('../bitbucket/client')
-    const pr = await getBitbucketPullRequestForBranchOrThrow(
-      input.repoPath,
-      input.branch,
-      input.linkedReviewNumber ?? null,
-      forgeConnectionId(input),
-      ...hostedReviewExecutionArgs(input)
-    )
-    return pr ? mapBitbucketReview(pr) : null
-  },
-  async getReviewByNumber(input) {
-    const { getBitbucketPullRequest } = await import('../bitbucket/client')
-    const pr = await getBitbucketPullRequest(
-      input.repoPath,
-      input.number,
-      forgeConnectionId(input),
-      ...hostedReviewExecutionArgs(input)
-    )
-    return pr ? mapBitbucketReview(pr) : null
-  },
-  createReview: async (...args) =>
-    (await import('../bitbucket/pull-request-creation')).createBitbucketPullRequest(...args)
 } satisfies ForgeProvider
 
 const azureDevOpsForgeProvider = {

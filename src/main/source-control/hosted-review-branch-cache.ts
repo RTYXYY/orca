@@ -116,7 +116,10 @@ export function invalidateHostedReviewBranchCache(
   repoPath: string,
   executionHostId: ExecutionHostId
 ): void {
-  const scope = hostedReviewRepoScope(repoPath, executionHostId)
+  invalidateScope(hostedReviewRepoScope(repoPath, executionHostId))
+}
+
+function invalidateScope(scope: string): void {
   bumpScopeGeneration(scope)
   const prefix = `${scope}${KEY_SEPARATOR}`
   for (const key of entries.keys()) {
@@ -126,6 +129,21 @@ export function invalidateHostedReviewBranchCache(
   }
   retireInflightWithPrefix(prefix)
   dropFailuresWithPrefix(prefix)
+}
+
+/**
+ * Drops every cached answer. Called when a provider credential changes: a lookup
+ * that now fails would otherwise keep serving the answer the old credential got.
+ */
+export function invalidateAllHostedReviewBranchCaches(): void {
+  const scopes = new Set(
+    [...entries.keys()].map((key) => key.split(KEY_SEPARATOR, 2).join(KEY_SEPARATOR))
+  )
+  for (const scope of scopes) {
+    invalidateScope(scope)
+  }
+  retireInflightWithPrefix('')
+  dropFailuresWithPrefix('')
 }
 
 /** Detached answers may fill gaps or replace strictly older attempts only; never outrank the served pre-refresh answer or a replacement owner. Late null would otherwise mask a real review. */

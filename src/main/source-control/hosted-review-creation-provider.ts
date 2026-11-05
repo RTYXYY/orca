@@ -138,10 +138,20 @@ export async function isProviderAuthenticated(
     return (await import('../gitea/pull-request-creation')).isGiteaReviewCreationAuthenticated()
   }
   if (provider === 'bitbucket') {
-    // Bitbucket authentication must not fall through to GitHub login requirements.
-    return (
-      await import('../bitbucket/pull-request-creation')
-    ).isBitbucketReviewCreationAuthenticated()
+    // Why: falling through to the GitHub check made Create PR unusable for
+    // anyone with Bitbucket connected but no `gh auth login`.
+    const serverRepo = await (
+      await import('../bitbucket/server-repository-ref')
+    ).getBitbucketServerRepoRef(
+      repoPath,
+      hostedReviewSshConnectionId(executionHostId),
+      getHostedReviewLocalGitOptions(options)
+    )
+    return serverRepo
+      ? (await import('../bitbucket/server-pull-request-creation'))
+          .isBitbucketServerReviewCreationAuthenticated()
+      : (await import('../bitbucket/pull-request-creation'))
+          .isBitbucketReviewCreationAuthenticated()
   }
   // Only CLI-backed providers need host-routed Git reads; their CLIs run here. Token-backed providers do not touch the repo.
   const connectionId = hostedReviewSshConnectionId(executionHostId)

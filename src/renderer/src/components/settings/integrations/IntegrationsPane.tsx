@@ -7,6 +7,7 @@ import {
   GiteaIntegrationCard
 } from '../../integrations/source-control/token-source-control-integration-cards'
 import { BitbucketIntegrationCard } from '../../integrations/source-control/bitbucket-integration-card'
+import { BitbucketServerIntegrationCard } from '../bitbucket-server-integration-card'
 import {
   GitHubIntegrationCard,
   GitLabIntegrationCard
@@ -118,6 +119,9 @@ export function IntegrationsPane({
           </ProviderRow>
           <ProviderRow {...directory} id={INTEGRATION_SETTING_TARGET_IDS.bitbucket}>
             <BitbucketIntegrationCard {...reviewCardProps} />
+          </ProviderRow>
+          <ProviderRow {...directory} id={INTEGRATION_SETTING_TARGET_IDS.bitbucketServer}>
+            <BitbucketServerIntegrationCard />
           </ProviderRow>
           <ProviderRow {...directory} id={INTEGRATION_SETTING_TARGET_IDS.azuredevops}>
             <AzureDevOpsIntegrationCard {...reviewCardProps} />
