@@ -1,4 +1,5 @@
 import { ipcMain } from 'electron'
+import type { IpcHandleRegistrar } from './lazy-ipc-handle-group'
 import {
   connectBitbucketServer,
   disconnectBitbucketServer,
@@ -32,8 +33,8 @@ function resetDetectionCaches(): void {
   _resetPreflightCache()
 }
 
-export function registerBitbucketServerHandlers(): void {
-  ipcMain.handle(
+export function registerBitbucketServerHandlers(ipc: IpcHandleRegistrar = ipcMain): void {
+  ipc.handle(
     'bitbucketServer:connect',
     async (_event, args: unknown): Promise<BitbucketServerConnectResult> => {
       const input = normalizeConnectInput(args)
@@ -48,7 +49,7 @@ export function registerBitbucketServerHandlers(): void {
     }
   )
 
-  ipcMain.handle('bitbucketServer:disconnect', async (): Promise<void> => {
+  ipc.handle('bitbucketServer:disconnect', async (): Promise<void> => {
     try {
       disconnectBitbucketServer()
     } finally {
@@ -56,7 +57,7 @@ export function registerBitbucketServerHandlers(): void {
     }
   })
 
-  ipcMain.handle('bitbucketServer:status', async (): Promise<BitbucketServerConnectionStatus> =>
+  ipc.handle('bitbucketServer:status', async (): Promise<BitbucketServerConnectionStatus> =>
     getBitbucketServerConnectionStatus()
   )
 }

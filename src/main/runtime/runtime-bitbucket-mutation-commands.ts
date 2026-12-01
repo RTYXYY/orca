@@ -1,4 +1,4 @@
-import type { Repo } from '../../shared/repo-types'
+import type { Repo } from '../../shared/repository/repo-types'
 import { mergeBitbucketServerPullRequest } from '../bitbucket/server-pull-request-merge'
 import { getBitbucketServerPRComments } from '../bitbucket/server-pull-request-comments'
 import {
@@ -17,7 +17,7 @@ import {
   listBitbucketServerPullRequests,
   type BitbucketPRListFilter
 } from '../bitbucket/server-pull-request-list'
-import { getRepoRoutingConnectionId } from '../../shared/execution-host'
+import { getRepoRoutingConnectionId } from '../../shared/execution-host/execution-host'
 import { getStoredRepoExecutionHostId } from '../workspaces/execution-host/repo-execution-host'
 
 type LocalGitArgs = [] | [{ wslDistro?: string }]

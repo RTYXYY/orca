@@ -1,15 +1,14 @@
-import { existsSync, mkdirSync, readFileSync, unlinkSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, statSync, unlinkSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import {
   CredentialDecryptionError,
-  credentialFileHasContent,
   readStoredCredentialToken,
   writeCredentialFileAtomic,
   writeEncryptedCredential
 } from '../credentials/integration-credential-file'
 import { readCredentialFileProtection } from '../credentials/credential-file-protection'
-import type { SecretAtRestProtection } from '../../shared/secret-at-rest-protection'
+import type { SecretAtRestProtection } from '../../shared/secure-storage/secret-at-rest-protection'
 
 // Why: separate files from the Cloud credential so both can be connected at once
 // and the Cloud on-disk format stays untouched.
@@ -86,10 +85,14 @@ export function getStoredBitbucketServerMetadata(): BitbucketServerStoredMetadat
 
 // Never decrypts, so status polls and repo detection stay free of keychain prompts.
 export function hasStoredBitbucketServerCredential(): boolean {
-  return (
-    getStoredBitbucketServerMetadata() !== null &&
-    credentialFileHasContent(getBitbucketServerSecretPath())
-  )
+  if (getStoredBitbucketServerMetadata() === null) {
+    return false
+  }
+  try {
+    return statSync(getBitbucketServerSecretPath()).size > 0
+  } catch {
+    return false
+  }
 }
 
 // Throws CredentialDecryptionError when the ciphertext cannot be decrypted.
@@ -123,7 +126,7 @@ export function loadStoredBitbucketServerSecret(): BitbucketServerStoredSecret |
   }
 }
 
-export function getBitbucketServerCredentialProtection(): SecretAtRestProtection | null {
+export async function getBitbucketServerCredentialProtection(): Promise<SecretAtRestProtection | null> {
   return readCredentialFileProtection(getBitbucketServerSecretPath())
 }
 

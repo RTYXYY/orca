@@ -3,7 +3,7 @@ import type {
   HostedReviewBranchCacheIdentity,
   HostedReviewBranchCacheOptions
 } from './hosted-review-branch-cache-types'
-import type { ExecutionHostId } from '../../shared/execution-host'
+import type { ExecutionHostId } from '../../shared/execution-host/execution-host'
 import type {
   HostedReviewForBranchOutcome,
   HostedReviewInfo
@@ -15,11 +15,11 @@ import {
   noteActiveClaim
 } from './hosted-review-active-branch-claims'
 import {
-  __resetUnsettledHostedReviewLookupsForTests,
   lookupCapacityRefusal,
   noteDetachedLookup,
   noteLookupStarted,
   settleDetachedLookup,
+  __resetUnsettledHostedReviewLookupsForTests,
   settleLookup
 } from './hosted-review-unsettled-lookups'
 import {
@@ -47,6 +47,7 @@ import {
   noteFailure
 } from './hosted-review-lookup-backoff'
 import { observeProviderRead } from './hosted-review-provider-read'
+import { scaleReviewRefreshInterval } from '../../shared/source-control/hosted-review/review-refresh-policy'
 import {
   ACTIVE_REFRESH_INTERVAL_MS,
   HOSTED_REVIEW_LOOKUP_DEADLINE_MS,
@@ -85,10 +86,14 @@ function isHeadSensitive(entry: CacheEntry): boolean {
 }
 
 function refreshIntervalMs(entry: CacheEntry, active: boolean): number {
-  if (entry.review !== null) {
-    return FOUND_REVIEW_TTL_MS
-  }
-  return active ? ACTIVE_REFRESH_INTERVAL_MS : NO_REVIEW_REFRESH_INTERVAL_MS
+  const base =
+    entry.review !== null
+      ? FOUND_REVIEW_TTL_MS
+      : active
+        ? ACTIVE_REFRESH_INTERVAL_MS
+        : NO_REVIEW_REFRESH_INTERVAL_MS
+  // A slower host cadence keeps answers longer; forced, user and newly selected reads still ask.
+  return scaleReviewRefreshInterval(base) ?? Number.POSITIVE_INFINITY
 }
 
 function isFresh(entry: CacheEntry, headOid: string | null, active: boolean): boolean {
@@ -303,12 +308,15 @@ export async function readHostedReviewBranchCache(
     retireInflightLookup(key)
   }
 
+  // Stale reviews still block duplicates; stale absence cannot authorize creation.
+  const canServeStale = (entry: CacheEntry): boolean =>
+    !(options.requireFreshAbsence === true && entry.review === null)
   const settleForCaller = async (promise: Promise<HostedReviewForBranchOutcome>) => {
     try {
       return await promise
     } catch (error) {
       const stale = entries.get(key)
-      if (!options.userRefresh && stale) {
+      if (!options.userRefresh && stale && canServeStale(stale)) {
         return cachedHostedReviewOutcome(stale.review)
       }
       throw error
@@ -322,7 +330,7 @@ export async function readHostedReviewBranchCache(
 
   const refusal = options.userRefresh ? null : lookupUnavailableReason(key)
   if (refusal !== null) {
-    if (cached) {
+    if (cached && canServeStale(cached)) {
       return cachedHostedReviewOutcome(cached.review)
     }
     throw new Error(refusal)

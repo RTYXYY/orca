@@ -1,4 +1,4 @@
-import type { ExecutionHostId } from '../../shared/execution-host'
+import type { ExecutionHostId } from '../../shared/execution-host/execution-host'
 import type {
   CreateHostedReviewInput,
   CreateHostedReviewResult
@@ -136,7 +136,7 @@ function classifyCreateError(error: unknown): CreateHostedReviewResult {
         'Create PR failed: Bitbucket Server could not create the pull request. Try again in a moment.'
     }
   }
-  if (error.timedOut) {
+  if (error.unconfirmed) {
     return {
       ok: false,
       code: 'unknown_completion',

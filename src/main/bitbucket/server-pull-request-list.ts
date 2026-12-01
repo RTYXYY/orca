@@ -1,5 +1,5 @@
-import type { ExecutionHostId } from '../../shared/execution-host'
-import type { PRReviewDecision } from '../../shared/github/pull-request-types'
+import type { ExecutionHostId } from '../../shared/execution-host/execution-host'
+import type { PRReviewDecision } from '../../shared/github/pull-requests/pull-request-types'
 import { hostedReviewSshConnectionId } from '../source-control/hosted-review-execution-host'
 import {
   getHostedReviewLocalGitOptions,

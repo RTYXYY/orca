@@ -1,11 +1,11 @@
-import type { PRCheckDetail } from '../../../../../shared/github/check-types'
-import type { PRComment } from '../../../../../shared/github/comment-types'
-import type { Repo } from '../../../../../shared/repo-types'
+import type { PRCheckDetail } from '../../../../../shared/github/checks/check-types'
+import type { PRComment } from '../../../../../shared/github/comments/comment-types'
+import type { Repo } from '../../../../../shared/repository/repo-types'
 import type { HostedReviewInfo } from '../../../../../shared/source-control/hosted-review/hosted-review-contracts'
-import type { ChecksPanelReview } from './checks-panel-review'
-import { getRepoExecutionHostId, parseExecutionHostId } from '../../../../../shared/execution-host'
+import type { ChecksPanelReview } from '@/components/right-sidebar/checks-panel/review-state/checks-panel-review'
+import { getRepoExecutionHostId, parseExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
-import type { RuntimeClientTarget } from '../../../../../shared/runtime-client-target'
+import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type { RightPanelCommentSubmitResult } from './comments/right-panel-comment-composer'
 
 export type BitbucketPRCommentsResult =

@@ -9,7 +9,7 @@ let tempHome = ''
 
 async function loadModules() {
   vi.resetModules()
-  const { setSecretStore } = await import('../../shared/secret-store')
+  const { setSecretStore } = await import('../../shared/secure-storage/secret-store')
   setSecretStore({
     isEncryptionAvailable: () => true,
     encryptString: (value) => Buffer.concat([Buffer.from([0x00]), Buffer.from(value)]),

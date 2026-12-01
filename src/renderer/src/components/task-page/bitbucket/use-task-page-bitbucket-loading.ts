@@ -1,9 +1,9 @@
 import { useEffect } from 'react'
-import type { Repo } from '../../../../../shared/repo-types'
+import type { Repo } from '../../../../../shared/repository/repo-types'
 import type { TaskProvider } from '../../../../../shared/work-items/task-providers'
 import type { BitbucketWorkItem, BitbucketTaskFilter } from '../../../../../shared/bitbucket-types'
-import { getRepoExecutionHostId } from '../../../../../shared/execution-host'
-import { mapSettledWithConcurrency } from '../../../../../shared/map-with-concurrency'
+import { getRepoExecutionHostId } from '../../../../../shared/execution-host/execution-host'
+import { mapSettledWithConcurrency } from '../../../../../shared/concurrency/map-with-concurrency'
 import { listBitbucketTaskPRs } from './bitbucket-task-pr-rpc'
 
 // Leave headroom below the runtime RPC foreground concurrency of eight for sidebar and other callers.

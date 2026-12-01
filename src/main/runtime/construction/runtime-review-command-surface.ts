@@ -47,13 +47,13 @@ export type RuntimeReviewCommandSurface = {} & Pick<RuntimeGitLabQueryCommands, 
   Pick<RuntimeGitHubProjectCommands, GitHubProjectName>
 
 type RuntimeReviewCommandOwners = {
-  gitLabQueries: RuntimeGitLabQueryCommands
-  gitLabMutations: RuntimeGitLabMutationCommands
-  bitbucketMutations: RuntimeBitbucketMutationCommands
-  gitHubReviewQueries: RuntimeGitHubReviewQueryCommands
-  gitHubReviewMutations: RuntimeGitHubReviewMutationCommands
-  gitHubIssueComments: RuntimeGitHubIssueCommentCommands
-  gitHubProjects: RuntimeGitHubProjectCommands
+  gitLabQueries: Pick<RuntimeGitLabQueryCommands, GitLabQueryName>
+  gitLabMutations: Pick<RuntimeGitLabMutationCommands, GitLabMutationName>
+  bitbucketMutations: Pick<RuntimeBitbucketMutationCommands, BitbucketMutationName>
+  gitHubReviewQueries: Pick<RuntimeGitHubReviewQueryCommands, GitHubReviewQueryName>
+  gitHubReviewMutations: Pick<RuntimeGitHubReviewMutationCommands, GitHubReviewMutationName>
+  gitHubIssueComments: Pick<RuntimeGitHubIssueCommentCommands, GitHubIssueCommentName>
+  gitHubProjects: Pick<RuntimeGitHubProjectCommands, GitHubProjectName>
 }
 
 export function installRuntimeReviewCommandSurface(

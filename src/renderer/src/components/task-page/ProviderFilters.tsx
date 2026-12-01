@@ -1,19 +1,16 @@
 import type { TaskPageComposerActionsModel } from './use-task-page-composer-actions'
-import { TaskPageGitHubFilters } from './github/Filters'
 import { TaskPageLinearFilters } from './linear/Filters'
 import { TaskPageJiraFilters } from './jira/Filters'
 import { TaskPageGitLabFilters } from './gitlab/Filters'
 import { TaskPageBitbucketFilters } from './bitbucket/Filters'
+import { TaskPageListBands } from './ListBands'
 export function TaskPageProviderFilters({
   model
 }: {
   model: TaskPageComposerActionsModel
 }): React.JSX.Element | null {
-  const { linearConnected, jiraConnected, taskSource, githubMode } = model
-  return taskSource === 'github' && githubMode === 'items' ? (
-    // Join the filter chrome to the table shell below.
-    <TaskPageGitHubFilters model={model} />
-  ) : taskSource === 'linear' && linearConnected ? (
+  const { linearConnected, jiraConnected, taskSource } = model
+  return taskSource === 'linear' && linearConnected ? (
     <TaskPageLinearFilters model={model} />
   ) : taskSource === 'jira' && jiraConnected ? (
     <TaskPageJiraFilters model={model} />
@@ -21,5 +18,7 @@ export function TaskPageProviderFilters({
     <TaskPageGitLabFilters model={model} />
   ) : taskSource === 'bitbucket' ? (
     <TaskPageBitbucketFilters model={model} />
-  ) : null
+  ) : (
+    <TaskPageListBands model={model} />
+  )
 }

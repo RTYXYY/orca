@@ -66,7 +66,7 @@ export function disconnectBitbucketServer(): void {
   clearStoredBitbucketServerCredential()
 }
 
-export function getBitbucketServerConnectionStatus(): BitbucketServerConnectionStatus {
+export async function getBitbucketServerConnectionStatus(): Promise<BitbucketServerConnectionStatus> {
   if (hasEnvBitbucketServerCredential()) {
     return {
       configured: true,
@@ -81,7 +81,7 @@ export function getBitbucketServerConnectionStatus(): BitbucketServerConnectionS
     return {
       configured: true,
       source: 'stored',
-      credentialProtection: getBitbucketServerCredentialProtection(),
+      credentialProtection: await getBitbucketServerCredentialProtection(),
       account: metadata?.account ?? null,
       baseUrl: metadata?.baseUrl ?? null
     }

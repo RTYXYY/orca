@@ -81,7 +81,7 @@ export function trackInflight(key: string, record: InflightRecord): void {
   }
 }
 
-/** @internal - exposed for tests only */
+
 export function __resetHostedReviewInflightLookupsForTests(): void {
   inflight.clear()
   retired.clear()

@@ -10,7 +10,7 @@ import type {
   GitLabMRInvolvement,
   GitLabWorkItem,
   GitLabTodo
-} from '../../../../shared/gitlab-types'
+} from '../../../../shared/gitlab/gitlab-types'
 import type { BitbucketWorkItem } from '../../../../shared/bitbucket-types'
 import { getRepoBackedTaskEmptyState } from './task-page-empty-state'
 import {
