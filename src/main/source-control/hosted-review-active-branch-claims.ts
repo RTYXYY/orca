@@ -29,7 +29,6 @@ export function isActiveBranch(key: string): boolean {
   return claimedAt !== undefined && Date.now() - claimedAt <= ACTIVE_CLAIM_TTL_MS
 }
 
-
 export function __resetHostedReviewActiveClaimsForTests(): void {
   activeClaims.clear()
 }

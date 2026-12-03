@@ -3,7 +3,10 @@ import type { PRComment } from '../../../../../shared/github/comments/comment-ty
 import type { Repo } from '../../../../../shared/repository/repo-types'
 import type { HostedReviewInfo } from '../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 import type { ChecksPanelReview } from '@/components/right-sidebar/checks-panel/review-state/checks-panel-review'
-import { getRepoExecutionHostId, parseExecutionHostId } from '../../../../../shared/execution-host/execution-host'
+import {
+  getRepoExecutionHostId,
+  parseExecutionHostId
+} from '../../../../../shared/execution-host/execution-host'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type { RightPanelCommentSubmitResult } from './comments/right-panel-comment-composer'

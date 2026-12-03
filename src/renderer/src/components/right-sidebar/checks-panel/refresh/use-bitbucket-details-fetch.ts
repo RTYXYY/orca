@@ -1,16 +1,19 @@
 import { useCallback, useRef } from 'react'
-import {
-  bitbucketReviewToPRChecks,
-  fetchBitbucketReviewComments
-} from '../bitbucket-review-client'
+import { bitbucketReviewToPRChecks, fetchBitbucketReviewComments } from '../bitbucket-review-client'
 import { checksPanelHostedReviewAsyncResultKey } from './checks-panel-async-result-key'
-import type { ChecksPanelPollingInput, ChecksPanelPollingState } from './use-checks-panel-polling'
+import type { ChecksPanelPollingInput } from './use-checks-panel-polling'
+
+export type FetchBitbucketDetails = (options?: {
+  prNumberOverride?: number | null
+  isRequestCurrent?: () => boolean
+  commitAsCurrent?: boolean
+}) => Promise<void>
 
 // Bitbucket details load like GitLab's: generation + async-result keys keep stale reads from
 // committing over a newer panel state.
 export function useBitbucketDetailsFetch(modelRef: {
   current: ChecksPanelPollingInput
-}): ChecksPanelPollingState['fetchBitbucketDetails'] {
+}): FetchBitbucketDetails {
   const bitbucketDetailsLoadingGenerationRef = useRef(0)
   return useCallback(
     async ({

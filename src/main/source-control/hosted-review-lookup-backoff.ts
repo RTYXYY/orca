@@ -49,7 +49,6 @@ export function dropFailuresWithPrefix(prefix: string): void {
   }
 }
 
-
 export function __resetHostedReviewLookupBackoffForTests(): void {
   failureBackoff.clear()
 }

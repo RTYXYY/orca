@@ -47,7 +47,6 @@ export function lookupCapacityRefusal(key: string): string | null {
   return null
 }
 
-
 export function __resetUnsettledHostedReviewLookupsForTests(): void {
   unsettledByKey.clear()
 }
