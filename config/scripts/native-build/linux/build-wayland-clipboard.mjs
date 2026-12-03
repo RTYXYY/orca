@@ -29,7 +29,14 @@ export function linuxNativeToolchainImage(root, docker) {
     .digest('hex')
     .slice(0, 16)
   const image = `orca-wayland-clipboard-build:${imageHash}`
-  docker(['build', '-t', image, nativeDir])
+  const buildArgs = []
+  if (process.env.ORCA_UBUNTU_APT_MIRROR) {
+    buildArgs.push('--build-arg', `APT_MIRROR=${process.env.ORCA_UBUNTU_APT_MIRROR}`)
+  }
+  if (process.env.ORCA_UBUNTU_APT_PORTS_MIRROR) {
+    buildArgs.push('--build-arg', `APT_PORTS_MIRROR=${process.env.ORCA_UBUNTU_APT_PORTS_MIRROR}`)
+  }
+  docker(['build', '-t', image, ...buildArgs, nativeDir])
   return image
 }
 

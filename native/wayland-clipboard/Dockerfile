@@ -1,8 +1,10 @@
 FROM ubuntu:20.04
 ARG TARGETARCH
+ARG APT_MIRROR=http://mirrors.aliyun.com/ubuntu
+ARG APT_PORTS_MIRROR=http://mirrors.aliyun.com/ubuntu-ports
 RUN sed -i -E \
-    -e 's#http://(archive|security)\.ubuntu\.com/ubuntu#http://mirrors.mit.edu/ubuntu#g' \
-    -e 's#http://ports\.ubuntu\.com/ubuntu-ports#http://mirrors.mit.edu/ubuntu-ports#g' \
+    -e "s#http://(archive|security)\.ubuntu\.com/ubuntu#${APT_MIRROR}#g" \
+    -e "s#http://ports\.ubuntu\.com/ubuntu-ports#${APT_PORTS_MIRROR}#g" \
     /etc/apt/sources.list \
     && printf 'Acquire::Retries "2";\nAcquire::http::Timeout "15";\n' > /etc/apt/apt.conf.d/99-orca-mirror \
     && apt-get update \
