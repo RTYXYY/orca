@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { setMainHttpClient } from '../network/http-client'
 import { createBitbucketPullRequest } from './pull-request-creation'
 import { _resetBitbucketRepoRefCache } from './repository-ref'
 
@@ -125,9 +126,12 @@ describe('Bitbucket pull request creation', () => {
   })
 
   it('maps a 401 to auth_required pointing at both credential paths', async () => {
-    globalThis.fetch = vi.fn(async () =>
-      Response.json({ error: { message: 'Unauthorized' } }, { status: 401 })
-    ) as unknown as typeof fetch
+    setMainHttpClient({
+      fetch: vi.fn(async () =>
+        Response.json({ error: { message: 'Unauthorized' } }, { status: 401 })
+      ),
+      proxySession: () => null
+    })
 
     const result = await createBitbucketPullRequest('/repo', CREATE_INPUT, 'local')
 

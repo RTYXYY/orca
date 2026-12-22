@@ -85,7 +85,7 @@ export async function mergeBitbucketServerPullRequest(
   connectionId?: string | null,
   options: HostedReviewExecutionOptions = {}
 ): Promise<MergeBitbucketServerPullRequestResult> {
-  const config = resolveBitbucketServerAuthConfig()
+  const config = await resolveBitbucketServerAuthConfig()
   if (!config.baseUrl || !config.accessToken) {
     return {
       ok: false,

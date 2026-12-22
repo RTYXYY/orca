@@ -116,7 +116,7 @@ export async function listBitbucketServerPullRequests(
   connectionId?: string | null,
   options: HostedReviewExecutionOptions = {}
 ): Promise<BitbucketPRListResult> {
-  const config = resolveBitbucketServerAuthConfig()
+  const config = await resolveBitbucketServerAuthConfig()
   if (!config.baseUrl || !config.accessToken) {
     return {
       ok: false,

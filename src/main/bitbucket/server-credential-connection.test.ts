@@ -1,4 +1,5 @@
 import { existsSync, mkdtempSync } from 'node:fs'
+import { setMainHttpClient } from '../network/http-client'
 import { tmpdir } from 'node:os'
 import type * as Os from 'node:os'
 import { join } from 'node:path'
@@ -22,6 +23,12 @@ async function loadModule() {
     return { ...actual, homedir: () => tempHome }
   })
   return import('./server-credential-connection')
+}
+
+async function stubHttp(
+  fetch: (url: string, init?: RequestInit) => Promise<Response>
+): Promise<void> {
+  setMainHttpClient({ fetch, proxySession: () => null })
 }
 
 function userResponse(account: string | null, status = 200): Response {

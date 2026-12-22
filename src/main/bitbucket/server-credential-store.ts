@@ -135,7 +135,11 @@ export function saveBitbucketServerCredential(input: BitbucketServerCredentialSa
     accessToken: input.accessToken,
     baseUrl: input.baseUrl
   }
-  writeEncryptedCredential('Bitbucket', getBitbucketServerSecretPath(), JSON.stringify(secret))
+  await writeEncryptedCredential(
+    'Bitbucket',
+    getBitbucketServerSecretPath(),
+    JSON.stringify(secret)
+  )
   const metadata: BitbucketServerStoredMetadata = {
     version: 1,
     baseUrl: input.baseUrl,

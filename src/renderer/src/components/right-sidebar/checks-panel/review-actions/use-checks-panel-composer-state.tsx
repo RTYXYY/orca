@@ -247,6 +247,7 @@ export function useChecksPanelComposerState(model: ChecksPanelComposerStateInput
               branch,
               activeBitbucketReview.provider,
               activeBitbucketReview.number,
+              null,
               activeBitbucketReview.headSha
             )
           : checksPanelAsyncResultKey(prCacheKey, branch, prNumber, pr?.prRepo, pr?.headSha)
