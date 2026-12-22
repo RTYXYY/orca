@@ -18,6 +18,9 @@ import {
 import { parseGitHubIssueOrPRLink } from '../../../../../../shared/github/repositories/links'
 import type { PRCommentGroup } from '../../../../../../shared/source-control/review-comments/pr-comment-groups'
 import { useTranslate } from '@/i18n/use-translate'
+import { useAppStore } from '@/store/index'
+import { deriveRunningAgentSendTargets } from '@/lib/agent-session/messaging/running-agent-targets'
+import { translate } from '@/i18n/i18n'
 
 import type { ChecksPanelContextState } from '../review-state/use-checks-panel-context-state'
 import type { ChecksPanelControllerState } from '../panel/use-checks-panel-controller-state'
@@ -257,6 +260,38 @@ export function useChecksPanelAiQueue(model: ChecksPanelAiQueueInput) {
       gitlabTarget,
       bitbucketTarget
     }
+    const prompt = buildPRCommentsResolutionPrompt({
+      reviewKind: activeReview.provider === 'gitlab' ? 'MR' : 'PR',
+      reviewNumber: activeReview.number,
+      reviewTitle: activeReview.title,
+      reviewUrl: activeReview.url,
+      groups: selectedGroups,
+      worktreePath: activeWorktreePath
+    })
+    // Why: sending into a running conversation keeps its context; only Bitbucket offers it for now.
+    if (activeReview.provider === 'bitbucket') {
+      const state = useAppStore.getState()
+      const runningTargets = deriveRunningAgentSendTargets(state, activeWorktreeId)
+      if (runningTargets.some((target) => target.status === 'eligible')) {
+        const callbacks = model.commentLaunchCallbacks(commentResolution)
+        useAppStore.getState().openAgentSendPopoverTargetMode({
+          id: `bitbucket-comments:${activeReview.provider}:${activeReview.number}`,
+          worktreeId: activeWorktreeId,
+          source: 'diff-notes',
+          prompt,
+          label: translate(
+            'auto.components.right.sidebar.ChecksPanel.c0ab85ba6b',
+            'Send PR comments to'
+          ),
+          launchSource: 'task_page',
+          onPromptDelivered: () => {
+            callbacks.onLaunched()
+          },
+          onPromptHandedOff: () => {}
+        })
+        return
+      }
+    }
     openOrStart({
       actionId: 'resolveComments',
       title: t(
@@ -275,14 +310,7 @@ export function useChecksPanelAiQueue(model: ChecksPanelAiQueueInput) {
               'auto.components.right.sidebar.ChecksPanel.abf59262fb',
               'Review and edit the full command input before starting an agent.'
             ),
-      prompt: buildPRCommentsResolutionPrompt({
-        reviewKind: activeReview.provider === 'gitlab' ? 'MR' : 'PR',
-        reviewNumber: activeReview.number,
-        reviewTitle: activeReview.title,
-        reviewUrl: activeReview.url,
-        groups: selectedGroups,
-        worktreePath: activeWorktreePath
-      }),
+      prompt,
       launchSource: 'task_page',
       commentResolution
     })
