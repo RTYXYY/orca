@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useRef, useState } from 'react'
+import { useId, useState } from 'react'
 import { LoaderCircle, Lock } from 'lucide-react'
 import { useMountedRef } from '@/hooks/useMountedRef'
 import { Button } from '@/components/ui/button'
@@ -14,7 +14,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { preventOutsideDismissWhenDirty } from '@/lib/overlay-interaction/outside-dismiss-guard'
 import { readIpcErrorMessage } from '@/runtime/errors/ipc-error'
-import { translate } from '@/i18n/i18n'
+import { useTranslate } from '@/i18n/use-translate'
 
 type ConnectState = 'idle' | 'connecting' | 'error'
 
@@ -24,35 +24,31 @@ export function BitbucketServerCredentialsDialog(props: {
   initialBaseUrl?: string | null
   onConnected?: () => void
 }): React.JSX.Element {
+  // Why keyed by open: the form remounts fresh on every open, so no state-seeding effect is needed.
+  return <BitbucketServerCredentialsForm key={props.open ? 'open' : 'closed'} {...props} />
+}
+
+export function BitbucketServerCredentialsForm(props: {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  initialBaseUrl?: string | null
+  onConnected?: () => void
+}): React.JSX.Element {
+  const t = useTranslate()
   const { open, onOpenChange, initialBaseUrl, onConnected } = props
   const mountedRef = useMountedRef()
   const baseUrlId = useId()
   const accessTokenId = useId()
   const errorId = useId()
-  const [baseUrl, setBaseUrl] = useState('')
+  const [baseUrl, setBaseUrl] = useState(initialBaseUrl ?? '')
   const [accessToken, setAccessToken] = useState('')
   const [connectState, setConnectState] = useState<ConnectState>('idle')
   const [connectError, setConnectError] = useState<string | null>(null)
-  const baselineBaseUrlRef = useRef('')
-
-  // Re-seed on every open; the token always starts empty because main never returns it.
-  useLayoutEffect(() => {
-    if (!open) {
-      return
-    }
-    baselineBaseUrlRef.current = initialBaseUrl ?? ''
-    setBaseUrl(initialBaseUrl ?? '')
-    setAccessToken('')
-    setConnectState('idle')
-    setConnectError(null)
-    // oxlint-disable-next-line react-hooks/exhaustive-deps -- keyed on `open` alone: a status refresh mid-edit must not overwrite what the user is typing.
-  }, [open])
 
   const connecting = connectState === 'connecting'
   const canSubmit = !connecting && Boolean(baseUrl.trim()) && Boolean(accessToken.trim())
-  const guardOutsideDismiss = preventOutsideDismissWhenDirty(
-    () => baseUrl !== baselineBaseUrlRef.current || accessToken !== ''
-  )
+  const dirty = baseUrl !== (initialBaseUrl ?? '') || accessToken !== ''
+  const guardOutsideDismiss = preventOutsideDismissWhenDirty(() => dirty)
 
   const clearErrorOnEdit = (): void => {
     if (connectState === 'error') {
@@ -89,7 +85,7 @@ export function BitbucketServerCredentialsDialog(props: {
         setConnectState('error')
         setConnectError(
           readIpcErrorMessage(error) ??
-            translate(
+            t(
               'auto.components.settings.bitbucket.server.credentials.dialog.connectFailed',
               'Connection failed'
             )
@@ -113,13 +109,13 @@ export function BitbucketServerCredentialsDialog(props: {
       >
         <DialogHeader>
           <DialogTitle>
-            {translate(
+            {t(
               'auto.components.settings.bitbucket.server.credentials.dialog.title',
               'Connect Bitbucket Data Center'
             )}
           </DialogTitle>
           <DialogDescription>
-            {translate(
+            {t(
               'auto.components.settings.bitbucket.server.credentials.dialog.description',
               'Use a personal access token from your Bitbucket Data Center or Server to browse pull requests and build statuses. Orca verifies it before saving.'
             )}
@@ -128,7 +124,7 @@ export function BitbucketServerCredentialsDialog(props: {
         <div className="space-y-3">
           <div className="space-y-2">
             <Label htmlFor={baseUrlId}>
-              {translate(
+              {t(
                 'auto.components.settings.bitbucket.server.credentials.dialog.baseUrl',
                 'Server URL'
               )}
@@ -136,7 +132,7 @@ export function BitbucketServerCredentialsDialog(props: {
             <Input
               id={baseUrlId}
               autoFocus
-              placeholder={translate(
+              placeholder={t(
                 'auto.components.settings.bitbucket.server.credentials.dialog.baseUrlPlaceholder',
                 'https://bitbucket.example.com'
               )}
@@ -150,7 +146,7 @@ export function BitbucketServerCredentialsDialog(props: {
           </div>
           <div className="space-y-2">
             <Label htmlFor={accessTokenId}>
-              {translate(
+              {t(
                 'auto.components.settings.bitbucket.server.credentials.dialog.accessToken',
                 'Personal access token'
               )}
@@ -174,14 +170,14 @@ export function BitbucketServerCredentialsDialog(props: {
             </p>
           ) : null}
           <p className="text-xs leading-relaxed text-muted-foreground">
-            {translate(
+            {t(
               'auto.components.settings.bitbucket.server.credentials.dialog.tokenHint',
               'Create the token under your Bitbucket profile > Manage account > Personal access tokens, with repository write access so Orca can create pull requests.'
             )}
           </p>
           <p className="flex items-start gap-1.5 text-[11px] text-muted-foreground/70">
             <Lock className="mt-0.5 size-3 shrink-0" />
-            {translate(
+            {t(
               'auto.components.settings.bitbucket.server.credentials.dialog.storageNote',
               'Stored on this machine with encrypted storage when the OS keychain is available, never on a remote runtime. ORCA_BITBUCKET_SERVER_BASE_URL and ORCA_BITBUCKET_SERVER_TOKEN, when both are set, take precedence over what you save here.'
             )}
@@ -189,25 +185,19 @@ export function BitbucketServerCredentialsDialog(props: {
         </div>
         <DialogFooter>
           <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={connecting}>
-            {translate(
-              'auto.components.settings.bitbucket.server.credentials.dialog.cancel',
-              'Cancel'
-            )}
+            {t('auto.components.settings.bitbucket.server.credentials.dialog.cancel', 'Cancel')}
           </Button>
           <Button onClick={() => void handleConnect()} disabled={!canSubmit}>
             {connecting ? (
               <>
                 <LoaderCircle className="size-4 animate-spin" />
-                {translate(
+                {t(
                   'auto.components.settings.bitbucket.server.credentials.dialog.verifying',
                   'Verifying...'
                 )}
               </>
             ) : (
-              translate(
-                'auto.components.settings.bitbucket.server.credentials.dialog.connect',
-                'Connect'
-              )
+              t('auto.components.settings.bitbucket.server.credentials.dialog.connect', 'Connect')
             )}
           </Button>
         </DialogFooter>

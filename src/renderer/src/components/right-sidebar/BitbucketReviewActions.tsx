@@ -3,7 +3,7 @@ import { Check, LoaderCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/class-names'
-import { translate } from '@/i18n/i18n'
+import { useTranslate } from '@/i18n/use-translate'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import { HostedReviewActionError } from './hosted-review/provider-actions/HostedReviewStateActions'
@@ -23,6 +23,7 @@ export function BitbucketReviewActions({
   disabled: boolean
   onRefreshReview: () => Promise<void>
 }): React.JSX.Element {
+  const t = useTranslate()
   const languageRevision = useUiLanguageRevision()
   const { statusUpdating, statusError, handleSetReviewStatus } = useBitbucketReviewStatus({
     repo,
@@ -65,28 +66,22 @@ export function BitbucketReviewActions({
                 <Check className="size-3.5" />
               )}
               {statusUpdating !== null
-                ? translate(
-                    'auto.components.right.sidebar.BitbucketReviewActions.approving',
-                    'Updating...'
-                  )
+                ? t('auto.components.right.sidebar.BitbucketReviewActions.approving', 'Updating...')
                 : reviewDecision === 'APPROVED'
-                  ? translate(
+                  ? t(
                       'auto.components.right.sidebar.BitbucketReviewActions.undoApprove',
                       'Undo approve'
                     )
-                  : translate(
-                      'auto.components.right.sidebar.BitbucketReviewActions.approve',
-                      'Approve'
-                    )}
+                  : t('auto.components.right.sidebar.BitbucketReviewActions.approve', 'Approve')}
             </Button>
           </TooltipTrigger>
           <TooltipContent side="bottom" sideOffset={4}>
             {reviewDecision === 'APPROVED'
-              ? translate(
+              ? t(
                   'auto.components.right.sidebar.BitbucketReviewActions.undoApproveTooltip',
                   'Clear your approval of this pull request'
                 )
-              : translate(
+              : t(
                   'auto.components.right.sidebar.BitbucketReviewActions.approveTooltip',
                   'Approve this pull request as the authenticated user'
                 )}
@@ -113,16 +108,16 @@ export function BitbucketReviewActions({
                 <Check className="size-3.5" />
               )}
               {statusUpdating === 'NEEDS_WORK'
-                ? translate(
+                ? t(
                     'auto.components.right.sidebar.BitbucketReviewActions.requestingChanges',
                     'Marking needs work...'
                   )
                 : needsWorkMarked
-                  ? translate(
+                  ? t(
                       'auto.components.right.sidebar.BitbucketReviewActions.needsWorkMarked',
                       'Needs work'
                     )
-                  : translate(
+                  : t(
                       'auto.components.right.sidebar.BitbucketReviewActions.requestChanges',
                       'Needs work'
                     )}
@@ -130,11 +125,11 @@ export function BitbucketReviewActions({
           </TooltipTrigger>
           <TooltipContent side="bottom" sideOffset={4}>
             {needsWorkMarked
-              ? translate(
+              ? t(
                   'auto.components.right.sidebar.BitbucketReviewActions.needsWorkMarkedTooltip',
                   'This pull request is marked as needing work. Click to clear.'
                 )
-              : translate(
+              : t(
                   'auto.components.right.sidebar.BitbucketReviewActions.requestChangesTooltip',
                   'Mark this pull request as needing work before it can merge'
                 )}

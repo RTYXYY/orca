@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, statSync, unlinkSync } from 'node:fs'
+import { mkdir, readFile, stat, unlink } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import {
@@ -50,13 +50,11 @@ function asOptionalString(value: unknown): string | null {
   return typeof value === 'string' ? value : null
 }
 
-function readMetadataFromDisk(): BitbucketServerStoredMetadata | null {
+async function readMetadataFromDisk(): Promise<BitbucketServerStoredMetadata | null> {
   const path = getMetadataPath()
-  if (!existsSync(path)) {
-    return null
-  }
   try {
-    const parsed: unknown = JSON.parse(readFileSync(path, 'utf-8'))
+    const raw = await readFile(path, 'utf-8')
+    const parsed: unknown = JSON.parse(raw)
     if (typeof parsed !== 'object' || parsed === null || !('baseUrl' in parsed)) {
       return null
     }
@@ -75,21 +73,21 @@ function readMetadataFromDisk(): BitbucketServerStoredMetadata | null {
   }
 }
 
-export function getStoredBitbucketServerMetadata(): BitbucketServerStoredMetadata | null {
+export async function getStoredBitbucketServerMetadata(): Promise<BitbucketServerStoredMetadata | null> {
   if (!metadataLoadedFromDisk) {
-    cachedMetadata = readMetadataFromDisk()
+    cachedMetadata = await readMetadataFromDisk()
     metadataLoadedFromDisk = true
   }
   return cachedMetadata
 }
 
 // Never decrypts, so status polls and repo detection stay free of keychain prompts.
-export function hasStoredBitbucketServerCredentialSync(): boolean {
-  if (getStoredBitbucketServerMetadata() === null) {
+export async function hasStoredBitbucketServerCredential(): Promise<boolean> {
+  if ((await getStoredBitbucketServerMetadata()) === null) {
     return false
   }
   try {
-    return statSync(getBitbucketServerSecretPath()).size > 0
+    return (await stat(getBitbucketServerSecretPath())).size > 0
   } catch {
     return false
   }
@@ -101,11 +99,9 @@ export async function loadStoredBitbucketServerSecret(): Promise<BitbucketServer
     return cachedSecret
   }
   const path = getBitbucketServerSecretPath()
-  if (!existsSync(path)) {
-    return null
-  }
   try {
-    const token = await readStoredCredentialToken('Bitbucket', readFileSync(path))
+    const raw = await readFile(path)
+    const token = await readStoredCredentialToken('Bitbucket', raw)
     if (!token) {
       return null
     }
@@ -133,9 +129,7 @@ export async function getBitbucketServerCredentialProtection(): Promise<SecretAt
 export async function saveBitbucketServerCredential(
   input: BitbucketServerCredentialSaveInput
 ): Promise<void> {
-  if (!existsSync(getOrcaDir())) {
-    mkdirSync(getOrcaDir(), { recursive: true })
-  }
+  await mkdir(getOrcaDir(), { recursive: true })
   const secret: BitbucketServerStoredSecret = {
     accessToken: input.accessToken,
     baseUrl: input.baseUrl
@@ -151,7 +145,7 @@ export async function saveBitbucketServerCredential(
     account: input.account,
     updatedAt: new Date().toISOString()
   }
-  writeCredentialFileAtomic(
+  await writeCredentialFileAtomic(
     getMetadataPath(),
     Buffer.from(JSON.stringify(metadata, null, 2), 'utf-8')
   )
@@ -160,16 +154,14 @@ export async function saveBitbucketServerCredential(
   cachedSecret = secret
 }
 
-export function clearStoredBitbucketServerCredential(): void {
+export async function clearStoredBitbucketServerCredential(): Promise<void> {
   try {
     for (const path of [getBitbucketServerSecretPath(), getMetadataPath()]) {
-      try {
-        unlinkSync(path)
-      } catch (error) {
-        if (!(error instanceof Error && 'code' in error && error.code === 'ENOENT')) {
+      await unlink(path).catch((error: NodeJS.ErrnoException) => {
+        if (error.code !== 'ENOENT') {
           throw error
         }
-      }
+      })
     }
   } finally {
     // Why: drop caches even on a partial delete so the session stops using a credential the user removed.

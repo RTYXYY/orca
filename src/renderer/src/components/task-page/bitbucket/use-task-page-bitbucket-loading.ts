@@ -13,7 +13,6 @@ type FetchResult = { repo: Repo; items: BitbucketWorkItem[]; error: string | nul
 
 type BitbucketLoadingInput = {
   selectedRepos: readonly Repo[]
-  selectedReposKey: string
   taskSource: TaskProvider
   activeBitbucketFilter: BitbucketTaskFilter
   bitbucketRefreshNonce: number
@@ -27,7 +26,6 @@ export function useTaskPageBitbucketLoading<Model extends BitbucketLoadingInput>
 ): Model {
   const {
     selectedRepos,
-    selectedReposKey,
     taskSource,
     activeBitbucketFilter,
     bitbucketRefreshNonce,
@@ -94,12 +92,11 @@ export function useTaskPageBitbucketLoading<Model extends BitbucketLoadingInput>
     return () => {
       stale = true
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- selectedReposKey covers every selectedRepos field read above; keying off the array ref would re-run on every parent render.
   }, [
     taskSource,
     activeBitbucketFilter,
     bitbucketRefreshNonce,
-    selectedReposKey,
+    selectedRepos,
     setBitbucketError,
     setBitbucketItems,
     setBitbucketLoading

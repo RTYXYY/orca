@@ -3,7 +3,7 @@ import { cn } from '@/lib/class-names'
 import TaskProjectSourceCombobox from '../source-selection/task-project-source-combobox'
 import { normalizeTaskRepoSelection } from '../../../../../shared/work-items/task-repo-selection'
 import { toast } from 'sonner'
-import { translate } from '@/i18n/i18n'
+import { useTranslate } from '@/i18n/use-translate'
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip'
 import { Button } from '@/components/ui/button'
 import { LoaderCircle, RefreshCw } from 'lucide-react'
@@ -13,6 +13,7 @@ export function TaskPageBitbucketFilters({
 }: {
   model: TaskPageComposerActionsModel
 }): React.JSX.Element | null {
+  const t = useTranslate()
   const {
     updateSettings,
     eligibleRepos,
@@ -42,10 +43,7 @@ export function TaskPageBitbucketFilters({
                 defaultRepoSelection: [...normalized]
               }).catch(() => {
                 toast.error(
-                  translate(
-                    'auto.components.TaskPage.dfd72673e7',
-                    'Failed to save project selection.'
-                  )
+                  t('auto.components.TaskPage.dfd72673e7', 'Failed to save project selection.')
                 )
               })
             }}
@@ -56,10 +54,7 @@ export function TaskPageBitbucketFilters({
                 defaultRepoSelection: null
               }).catch(() => {
                 toast.error(
-                  translate(
-                    'auto.components.TaskPage.dfd72673e7',
-                    'Failed to save project selection.'
-                  )
+                  t('auto.components.TaskPage.dfd72673e7', 'Failed to save project selection.')
                 )
               })
             }}
@@ -102,7 +97,7 @@ export function TaskPageBitbucketFilters({
                   size="icon"
                   onClick={() => setBitbucketRefreshNonce((n) => n + 1)}
                   disabled={bitbucketLoading}
-                  aria-label={translate(
+                  aria-label={t(
                     'auto.components.TaskPage.refreshBitbucketPRs',
                     'Refresh Bitbucket pull requests'
                   )}
@@ -115,7 +110,7 @@ export function TaskPageBitbucketFilters({
                 </Button>
               </TooltipTrigger>
               <TooltipContent side="bottom" sideOffset={6}>
-                {translate(
+                {t(
                   'auto.components.TaskPage.refreshBitbucketPRs',
                   'Refresh Bitbucket pull requests'
                 )}

@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { Circle, CircleCheck, ListTodo, LoaderCircle, Plus } from 'lucide-react'
 import { toast } from 'sonner'
+import { runWithFinally } from '@/lib/run-with-finally'
 import { Button } from '@/components/ui/button'
-import { translate } from '@/i18n/i18n'
+import { useTranslate } from '@/i18n/use-translate'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import {
@@ -29,6 +30,7 @@ export function BitbucketPRTasksSection({
   refreshKey: string
   onTasksLoaded?: (openCount: number) => void
 }): React.JSX.Element | null {
+  const t = useTranslate()
   const languageRevision = useUiLanguageRevision()
   const [state, setState] = useState<TasksState>({ phase: 'loading' })
   const [mutatingTaskId, setMutatingTaskId] = useState<number | null>(null)
@@ -56,31 +58,32 @@ export function BitbucketPRTasksSection({
       }
       const nextState = task.state === 'OPEN' ? 'RESOLVED' : 'OPEN'
       setMutatingTaskId(task.id)
-      try {
-        const result = await setBitbucketHostedReviewTaskState({
-          repo,
-          prNumber,
-          taskId: task.id,
-          state: nextState
-        })
-        if (!result.ok) {
-          toast.error(result.error)
-        } else {
-          setState((current) => {
-            if (current.phase !== 'ready') {
-              return current
-            }
-            return {
-              phase: 'ready',
-              tasks: current.tasks.map((candidate) =>
-                candidate.id === task.id ? result.task : candidate
-              )
-            }
+      await runWithFinally(
+        async () => {
+          const result = await setBitbucketHostedReviewTaskState({
+            repo,
+            prNumber,
+            taskId: task.id,
+            state: nextState
           })
-        }
-      } finally {
-        setMutatingTaskId(null)
-      }
+          if (!result.ok) {
+            toast.error(result.error)
+          } else {
+            setState((current) => {
+              if (current.phase !== 'ready') {
+                return current
+              }
+              return {
+                phase: 'ready',
+                tasks: current.tasks.map((candidate) =>
+                  candidate.id === task.id ? result.task : candidate
+                )
+              }
+            })
+          }
+        },
+        () => setMutatingTaskId(null)
+      )
     },
     [mutatingTaskId, prNumber, repo]
   )
@@ -91,21 +94,22 @@ export function BitbucketPRTasksSection({
       return
     }
     setAdding(true)
-    try {
-      const result = await addBitbucketHostedReviewTask({ repo, prNumber, text })
-      if (!result.ok) {
-        toast.error(result.error)
-        return
-      }
-      setDraft('')
-      setState((current) =>
-        current.phase === 'ready'
-          ? { phase: 'ready', tasks: [...current.tasks, result.task] }
-          : current
-      )
-    } finally {
-      setAdding(false)
-    }
+    await runWithFinally(
+      async () => {
+        const result = await addBitbucketHostedReviewTask({ repo, prNumber, text })
+        if (!result.ok) {
+          toast.error(result.error)
+          return
+        }
+        setDraft('')
+        setState((current) =>
+          current.phase === 'ready'
+            ? { phase: 'ready', tasks: [...current.tasks, result.task] }
+            : current
+        )
+      },
+      () => setAdding(false)
+    )
   }, [adding, draft, prNumber, repo])
 
   if (state.phase === 'error') {
@@ -127,13 +131,11 @@ export function BitbucketPRTasksSection({
         ) : (
           <ListTodo className="size-3 text-muted-foreground" />
         )}
-        {translate('auto.components.right.sidebar.BitbucketPRTasks.title', 'Tasks')}
+        {t('auto.components.right.sidebar.BitbucketPRTasks.title', 'Tasks')}
         <span className="text-muted-foreground">
-          {translate(
-            'auto.components.right.sidebar.BitbucketPRTasks.openCount',
-            openCount === 1 ? '{{count}} open' : '{{count}} open',
-            { count: openCount }
-          )}
+          {t('auto.components.right.sidebar.BitbucketPRTasks.openCount', '{{count}} open', {
+            count: openCount
+          })}
         </span>
       </div>
       {tasks.length > 0 && (
@@ -146,14 +148,11 @@ export function BitbucketPRTasksSection({
                 disabled={mutatingTaskId !== null}
                 title={
                   task.state === 'OPEN'
-                    ? translate(
+                    ? t(
                         'auto.components.right.sidebar.BitbucketPRTasks.resolveTask',
                         'Mark task as done'
                       )
-                    : translate(
-                        'auto.components.right.sidebar.BitbucketPRTasks.reopenTask',
-                        'Reopen task'
-                      )
+                    : t('auto.components.right.sidebar.BitbucketPRTasks.reopenTask', 'Reopen task')
                 }
                 onClick={() => void handleToggle(task)}
               >
@@ -180,7 +179,7 @@ export function BitbucketPRTasksSection({
       )}
       {state.phase === 'ready' && tasks.length === 0 && (
         <p className="mt-1 text-[10px] text-muted-foreground">
-          {translate(
+          {t(
             'auto.components.right.sidebar.BitbucketPRTasks.empty',
             'No tasks on this pull request'
           )}
@@ -190,7 +189,7 @@ export function BitbucketPRTasksSection({
         <input
           className="min-w-0 flex-1 rounded border border-border bg-background px-1.5 py-1 text-[11px] text-foreground outline-none focus:ring-1 focus:ring-ring"
           value={draft}
-          placeholder={translate(
+          placeholder={t(
             'auto.components.right.sidebar.BitbucketPRTasks.addPlaceholder',
             'Add a task…'
           )}
@@ -208,7 +207,7 @@ export function BitbucketPRTasksSection({
           variant="outline"
           className="h-6 w-6 shrink-0 p-0"
           disabled={adding || !draft.trim()}
-          title={translate('auto.components.right.sidebar.BitbucketPRTasks.addTask', 'Add task')}
+          title={t('auto.components.right.sidebar.BitbucketPRTasks.addTask', 'Add task')}
           onClick={() => void handleAdd()}
         >
           {adding ? (

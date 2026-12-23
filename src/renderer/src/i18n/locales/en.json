@@ -6073,7 +6073,8 @@
         "bitbucketPR": "PR",
         "bitbucketDraft": "draft",
         "openInBitbucket": "Open in Bitbucket",
-        "refreshBitbucketPRs": "Refresh Bitbucket pull requests"
+        "refreshBitbucketPRs": "Refresh Bitbucket pull requests",
+        "524f095d55": "Needs review"
       },
       "Terminal": {
         "73768427cf": "Close",
@@ -17079,8 +17080,7 @@
             "d84c2f0e61": "Started the agent, but could not resolve the selected threads.",
             "postCommentFailed": "Failed to post comment.",
             "c0ab85ba6b": "Send PR comments to",
-            "d200d92a33": "New agent",
-            "7b14cabe0f": "Sent to a running agent"
+            "7e4b2a19c0": "Could not resolve the GitHub PR to reply on."
           },
           "CreateHostedReviewComposer": {
             "741ff8a0d2": "Push & Create {{value0}}",
@@ -17714,7 +17714,8 @@
                   "rebase": "Rebase",
                   "merge": "Merge",
                   "cherryPick": "Cherry-pick"
-                }
+                },
+                "noBuildStatusReported": "No build status reported"
               },
               "empty": {
                 "state": {
@@ -18657,19 +18658,20 @@
             "openCount_other": "{{count}} open",
             "reopenTask": "Reopen task",
             "resolveTask": "Mark task as done",
-            "title": "Tasks"
+            "title": "Tasks",
+            "openCount": "{{count}} open"
           },
           "BitbucketReviewActions": {
             "approve": "Approve",
             "approveTooltip": "Approve this pull request as the authenticated user",
             "approving": "Updating...",
-            "confirmRequestChanges": "Confirm needs work",
             "requestChanges": "Needs work",
             "requestChangesTooltip": "Mark this pull request as needing work before it can merge",
             "requestingChanges": "Marking needs work...",
-            "clearNeedsWork": "Clear needs work",
             "undoApprove": "Undo approve",
-            "undoApproveTooltip": "Clear your approval of this pull request"
+            "undoApproveTooltip": "Clear your approval of this pull request",
+            "needsWorkMarked": "Needs work",
+            "needsWorkMarkedTooltip": "This pull request is marked as needing work. Click to clear."
           }
         }
       },

@@ -1119,6 +1119,11 @@
         "useTool": "Wants to use {{tool}}"
       },
       "moreWaiting": "{{count}} more waiting"
+    },
+    "tasksCard": {
+      "title": "Tasks",
+      "noSources": "No task sources connected",
+      "openProviderTasks": "Open {{provider}} tasks"
     }
   },
   "hooks": {
@@ -6069,13 +6074,7 @@
       "noMergedPullRequests": "No merged pull requests",
       "noOpenIssues": "No open issues",
       "noOpenPullRequests": "No open pull requests",
-      "nothingForYou": "Nothing assigned to you",
-      "noJiraTasks": "No Jira tasks",
-      "assignedSubtitle": "Unresolved issues assigned to you",
-      "reportedSubtitle": "Unresolved issues you reported",
-      "allSubtitle": "Unresolved issues across the selected sites",
-      "doneSubtitle": "Your recently resolved issues",
-      "noBitbucketTasks": "No Bitbucket tasks"
+      "nothingForYou": "Nothing assigned to you"
     },
     "tasksCreateDrawers": {
       "repository": "Repository",

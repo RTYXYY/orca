@@ -17,6 +17,7 @@ async function loadModules() {
     describeProtectionGap: () => null
   })
   vi.doMock('node:os', async () => {
+    // ast-grep-ignore: test-no-in-test-import-actual -- os mock only overrides homedir; everything else must stay real
     const actual = await vi.importActual<typeof Os>('node:os')
     return { ...actual, homedir: () => tempHome }
   })
@@ -39,14 +40,14 @@ afterEach(() => {
 describe('Bitbucket Server credential store', () => {
   it('round-trips a saved credential through resolve', async () => {
     const { store, config } = await loadModules()
-    store.saveBitbucketServerCredential({
+    await store.saveBitbucketServerCredential({
       baseUrl: 'https://bitbucket.example.com',
       account: 'alice',
       accessToken: 't0k'
     })
 
-    expect(config.getBitbucketServerBaseUrl()).toBe('https://bitbucket.example.com')
-    expect(config.hasBitbucketServerCredential()).toBe(true)
+    expect(await config.getBitbucketServerBaseUrl()).toBe('https://bitbucket.example.com')
+    expect(await config.hasBitbucketServerCredential()).toBe(true)
     expect(await config.resolveBitbucketServerAuthConfig()).toEqual({
       baseUrl: 'https://bitbucket.example.com',
       accessToken: 't0k'
@@ -60,7 +61,7 @@ describe('Bitbucket Server credential store', () => {
 
   it('lets environment values win over the stored credential', async () => {
     const { store } = await loadModules()
-    store.saveBitbucketServerCredential({
+    await store.saveBitbucketServerCredential({
       baseUrl: 'https://stored.example.com',
       account: 'alice',
       accessToken: 'stored'
@@ -69,7 +70,7 @@ describe('Bitbucket Server credential store', () => {
     process.env.ORCA_BITBUCKET_SERVER_TOKEN = 'env'
     const { config } = await loadModules()
 
-    expect(config.getBitbucketServerBaseUrl()).toBe('https://env.example.com')
+    expect(await config.getBitbucketServerBaseUrl()).toBe('https://env.example.com')
     expect(await config.resolveBitbucketServerAuthConfig()).toEqual({
       baseUrl: 'https://env.example.com',
       accessToken: 'env'
@@ -85,9 +86,9 @@ describe('Bitbucket Server credential store', () => {
     writeFileSync(join(tempHome, '.orca', 'bitbucket-server-credential.enc'), 'x')
     const { store, config } = await loadModules()
 
-    expect(store.getStoredBitbucketServerMetadata()).toBeNull()
-    expect(config.getBitbucketServerBaseUrl()).toBeNull()
-    expect(config.hasBitbucketServerCredential()).toBe(false)
+    expect(await store.getStoredBitbucketServerMetadata()).toBeNull()
+    expect(await config.getBitbucketServerBaseUrl()).toBeNull()
+    expect(await config.hasBitbucketServerCredential()).toBe(false)
   })
 
   it.each([
@@ -104,7 +105,7 @@ describe('Bitbucket Server credential store', () => {
 
   it('refuses the stored token when the plaintext base URL no longer matches the sealed one', async () => {
     const { store } = await loadModules()
-    store.saveBitbucketServerCredential({
+    await store.saveBitbucketServerCredential({
       baseUrl: 'https://bitbucket.example.com',
       account: 'alice',
       accessToken: 't0k'
@@ -123,7 +124,7 @@ describe('Bitbucket Server credential store', () => {
     ['only the token', { ORCA_BITBUCKET_SERVER_TOKEN: 'env' }]
   ])('ignores a half-set environment pair (%s) and keeps the stored pair', async (_label, env) => {
     const { store } = await loadModules()
-    store.saveBitbucketServerCredential({
+    await store.saveBitbucketServerCredential({
       baseUrl: 'https://stored.example.com',
       account: 'alice',
       accessToken: 'stored'
@@ -131,7 +132,7 @@ describe('Bitbucket Server credential store', () => {
     Object.assign(process.env, env)
     const { config } = await loadModules()
 
-    expect(config.getBitbucketServerBaseUrl()).toBe('https://stored.example.com')
+    expect(await config.getBitbucketServerBaseUrl()).toBe('https://stored.example.com')
     expect(await config.resolveBitbucketServerAuthConfig()).toEqual({
       baseUrl: 'https://stored.example.com',
       accessToken: 'stored'

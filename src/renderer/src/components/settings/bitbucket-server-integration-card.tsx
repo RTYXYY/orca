@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { runWithFinally } from '@/lib/run-with-finally'
 import { GitPullRequestArrow, LoaderCircle } from 'lucide-react'
 import type { BitbucketServerConnectionStatus } from '../../../../shared/bitbucket-server-credentials'
 import { Button } from '@/components/ui/button'
 import { useMountedRef } from '@/hooks/useMountedRef'
 import { readIpcErrorMessage } from '@/runtime/errors/ipc-error'
-import { translate } from '@/i18n/i18n'
+import { useTranslate } from '@/i18n/use-translate'
 import {
   IntegrationCardDetails,
   IntegrationCardShell
@@ -14,6 +15,7 @@ import { UnsealedCredentialNotice } from '../provider-accounts/UnsealedCredentia
 import { BitbucketServerCredentialsDialog } from './bitbucket-server-credentials-dialog'
 
 export function BitbucketServerIntegrationCard(): React.JSX.Element {
+  const t = useTranslate()
   const mountedRef = useMountedRef()
   const subordinateRowClass = useIntegrationSubordinateRowClass('flex items-center gap-3')
   const [connection, setConnection] = useState<BitbucketServerConnectionStatus | null>(null)
@@ -51,34 +53,39 @@ export function BitbucketServerIntegrationCard(): React.JSX.Element {
   const handleDisconnect = async (): Promise<void> => {
     setDisconnecting(true)
     setDisconnectError(null)
-    try {
-      await window.api.bitbucketServer.disconnect()
-    } catch (error) {
-      if (mountedRef.current) {
-        setDisconnectError(
-          readIpcErrorMessage(error) ??
-            translate(
-              'auto.components.settings.bitbucket.server.integration.card.disconnectFailed',
-              'Could not remove the saved Bitbucket Server credential.'
+    await runWithFinally(
+      async () => {
+        try {
+          await window.api.bitbucketServer.disconnect()
+        } catch (error) {
+          if (mountedRef.current) {
+            setDisconnectError(
+              readIpcErrorMessage(error) ??
+                t(
+                  'auto.components.settings.bitbucket.server.integration.card.disconnectFailed',
+                  'Could not remove the saved Bitbucket Server credential.'
+                )
             )
-        )
+          }
+        }
+      },
+      () => {
+        if (mountedRef.current) {
+          setDisconnecting(false)
+        }
+        void loadConnection()
       }
-    } finally {
-      if (mountedRef.current) {
-        setDisconnecting(false)
-      }
-      void loadConnection()
-    }
+    )
   }
 
   return (
     <IntegrationCardShell
       icon={<GitPullRequestArrow className="size-5" />}
-      name={translate(
+      name={t(
         'auto.components.settings.bitbucket.server.integration.card.name',
         'Bitbucket Data Center'
       )}
-      description={translate(
+      description={t(
         'auto.components.settings.bitbucket.server.integration.card.description',
         'Pull requests and build statuses for Bitbucket Data Center and Server.'
       )}
@@ -86,11 +93,11 @@ export function BitbucketServerIntegrationCard(): React.JSX.Element {
       statusTone={configured ? 'connected' : 'attention'}
       statusLabel={
         configured
-          ? translate(
+          ? t(
               'auto.components.settings.token.source.control.integration.cards.statusConnected',
               'Connected'
             )
-          : translate(
+          : t(
               'auto.components.settings.token.source.control.integration.cards.statusNotConfigured',
               'Not configured'
             )
@@ -103,14 +110,11 @@ export function BitbucketServerIntegrationCard(): React.JSX.Element {
             onClick={() => setDialogOpen(true)}
           >
             {stored
-              ? translate(
+              ? t(
                   'auto.components.settings.bitbucket.server.integration.card.edit',
                   'Edit credentials'
                 )
-              : translate(
-                  'auto.components.settings.bitbucket.server.integration.card.connect',
-                  'Connect'
-                )}
+              : t('auto.components.settings.bitbucket.server.integration.card.connect', 'Connect')}
           </Button>
         ) : null
       }
@@ -118,7 +122,7 @@ export function BitbucketServerIntegrationCard(): React.JSX.Element {
       <IntegrationCardDetails>
         <UnsealedCredentialNotice
           protection={current?.credentialProtection ?? null}
-          credentialName={translate(
+          credentialName={t(
             'auto.components.settings.bitbucket.server.integration.card.credentialName',
             'Your Bitbucket Server token'
           )}
@@ -128,7 +132,7 @@ export function BitbucketServerIntegrationCard(): React.JSX.Element {
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium text-foreground">
                 {current?.account ??
-                  translate(
+                  t(
                     'auto.components.settings.bitbucket.server.integration.card.accountUnknown',
                     'Bitbucket Data Center'
                   )}
@@ -145,7 +149,7 @@ export function BitbucketServerIntegrationCard(): React.JSX.Element {
                 disabled={disconnecting}
               >
                 {disconnecting ? <LoaderCircle className="size-3.5 animate-spin" /> : null}
-                {translate(
+                {t(
                   'auto.components.settings.bitbucket.server.integration.card.disconnect',
                   'Disconnect'
                 )}
@@ -156,7 +160,7 @@ export function BitbucketServerIntegrationCard(): React.JSX.Element {
         {disconnectError ? <p className="text-xs text-destructive">{disconnectError}</p> : null}
         {loadFailed ? (
           <p role="alert" className="text-xs text-destructive">
-            {translate(
+            {t(
               'auto.components.settings.bitbucket.server.integration.card.statusLoadFailed',
               'Could not check for a saved Bitbucket Server credential.'
             )}
@@ -164,7 +168,7 @@ export function BitbucketServerIntegrationCard(): React.JSX.Element {
         ) : null}
         {envManaged ? (
           <p className="text-xs text-muted-foreground">
-            {translate(
+            {t(
               'auto.components.settings.bitbucket.server.integration.card.envManaged',
               'Configured via ORCA_BITBUCKET_SERVER_BASE_URL and ORCA_BITBUCKET_SERVER_TOKEN. Unset them to manage this credential in Orca.'
             )}

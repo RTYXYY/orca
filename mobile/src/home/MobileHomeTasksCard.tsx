@@ -3,9 +3,9 @@ import { Pressable, Text, View } from 'react-native'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { TaskProviderLogo } from '../components/TaskProviderLogo'
 import type { TaskProvider } from '../../../src/shared/task-providers'
-import { colors, radii, spacing } from '../theme/mobile-theme'
-import { themedStyleSheet } from '../theme/themed-styles'
-import { useMobileColorScheme } from '../theme/use-mobile-color-scheme'
+import { radii, spacing } from '../theme/mobile-theme'
+import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
+import { useMobileColors } from '../theme/use-mobile-color-scheme'
 
 const TASK_PROVIDER_LABELS: Record<TaskProvider, string> = {
   github: 'GitHub',
@@ -21,7 +21,8 @@ export function MobileHomeTasksCard(props: {
   onOpen: (provider?: TaskProvider) => void
 }) {
   const t = useMobileTranslation()
-  useMobileColorScheme()
+  const palette = useMobileColors()
+  const styles = useThemedStyles(stylesSheet)
   return (
     <Pressable
       disabled={!props.enabled}
@@ -33,7 +34,7 @@ export function MobileHomeTasksCard(props: {
       onPress={() => props.onOpen()}
     >
       <View style={styles.icon}>
-        <ListTodo size={18} color={colors.textSecondary} />
+        <ListTodo size={18} color={palette.textSecondary} />
       </View>
       <View style={styles.main}>
         <Text style={styles.title}>{t('home.tasksCard.title', 'Tasks')}</Text>
@@ -67,23 +68,23 @@ export function MobileHomeTasksCard(props: {
                 props.onOpen(provider)
               }}
             >
-              <TaskProviderLogo provider={provider} size={22} color={colors.textSecondary} />
+              <TaskProviderLogo provider={provider} size={22} color={palette.textSecondary} />
             </Pressable>
           ))}
         </View>
       </View>
-      <ChevronRight size={16} color={colors.textMuted} />
+      <ChevronRight size={16} color={palette.textMuted} />
     </Pressable>
   )
 }
 
-const styles = themedStyleSheet(() => ({
+const stylesSheet = themedStyleSheet((theme) => ({
   card: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.bgPanel,
+    backgroundColor: theme.bgPanel,
     borderWidth: 1,
-    borderColor: colors.borderSubtle,
+    borderColor: theme.borderSubtle,
     borderRadius: radii.card,
     minHeight: 72,
     paddingLeft: spacing.md,
@@ -91,19 +92,19 @@ const styles = themedStyleSheet(() => ({
     paddingVertical: 12
   },
   cardDisabled: { opacity: 0.45 },
-  cardPressed: { backgroundColor: colors.bgRaised },
+  cardPressed: { backgroundColor: theme.bgRaised },
   icon: {
     width: 46,
     height: 46,
     borderRadius: 13,
-    backgroundColor: colors.bgRaised,
+    backgroundColor: theme.bgRaised,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 14
   },
   main: { flex: 1, minWidth: 0 },
-  title: { fontSize: 13, fontWeight: '600', color: colors.textPrimary },
-  subtitle: { fontSize: 12, color: colors.textSecondary, marginTop: 3 },
+  title: { fontSize: 13, fontWeight: '600', color: theme.textPrimary },
+  subtitle: { fontSize: 12, color: theme.textSecondary, marginTop: 3 },
   trailing: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -123,5 +124,5 @@ const styles = themedStyleSheet(() => ({
     justifyContent: 'center',
     borderRadius: radii.button
   },
-  providerButtonPressed: { backgroundColor: colors.bgRaised }
+  providerButtonPressed: { backgroundColor: theme.bgRaised }
 }))

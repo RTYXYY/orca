@@ -37,7 +37,7 @@ const LOOKUP_TIMEOUT_MS = 5000
 const ALREADY_EXISTS = 'A pull request already exists for this branch.'
 
 // Presence only, never decrypts: eligibility runs proactively for the sidebar.
-export function isBitbucketServerReviewCreationAuthenticated(): boolean {
+export async function isBitbucketServerReviewCreationAuthenticated(): Promise<boolean> {
   return hasBitbucketServerCredential()
 }
 

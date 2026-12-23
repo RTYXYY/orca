@@ -18,6 +18,7 @@ async function loadModule() {
     describeProtectionGap: () => null
   })
   vi.doMock('node:os', async () => {
+    // ast-grep-ignore: test-no-in-test-import-actual -- os mock only overrides homedir; everything else must stay real
     const actual = await vi.importActual<typeof Os>('node:os')
     return { ...actual, homedir: () => tempHome }
   })
@@ -180,7 +181,7 @@ describe('Bitbucket Server credential connection', () => {
     expect(existsSync(join(tempHome, '.orca', 'bitbucket-server-credential.json'))).toBe(true)
     expect(existsSync(join(tempHome, '.orca', 'bitbucket-credential.json'))).toBe(false)
 
-    conn.disconnectBitbucketServer()
+    await conn.disconnectBitbucketServer()
 
     expect((await conn.getBitbucketServerConnectionStatus()).configured).toBe(false)
     expect(existsSync(join(tempHome, '.orca', 'bitbucket-server-credential.enc'))).toBe(false)

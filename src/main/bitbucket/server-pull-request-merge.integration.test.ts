@@ -4,7 +4,16 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+const { homedirMock } = vi.hoisted(() => ({
+  homedirMock: vi.fn(() => '/nonexistent-orca-home')
+}))
+
+vi.mock('node:os', async (importOriginal) => {
+  const actual = await importOriginal<Record<string, unknown>>()
+  return { ...actual, homedir: homedirMock }
+})
 import { mergeBitbucketServerPullRequest } from './server-pull-request-merge'
 import { _resetBitbucketServerRepoRefCache } from './server-repository-ref'
 

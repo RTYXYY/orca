@@ -8,6 +8,61 @@ import {
   type BitbucketReviewStatus
 } from './hosted-review-bitbucket-actions'
 
+async function runBitbucketReviewStatusUpdate(args: {
+  status: BitbucketReviewStatus
+  statusUpdating: BitbucketReviewStatus | null
+  repo: Repo
+  prNumber: number
+  setStatusUpdating: (status: BitbucketReviewStatus | null) => void
+  setStatusError: (message: string | null) => void
+  onRefreshReview: () => Promise<void>
+}): Promise<void> {
+  const {
+    status,
+    statusUpdating,
+    repo,
+    prNumber,
+    setStatusUpdating,
+    setStatusError,
+    onRefreshReview
+  } = args
+  if (statusUpdating) {
+    return
+  }
+  setStatusUpdating(status)
+  setStatusError(null)
+  try {
+    const result = await setBitbucketHostedReviewStatus({ repo, prNumber, status })
+    if (!result.ok) {
+      setStatusError(codeHostErrorText(result))
+    } else {
+      toast.success(
+        status === 'APPROVED'
+          ? translate(
+              'auto.components.right.sidebar.HostedReviewActions.bitbucketApprovedToast',
+              'Pull request approved'
+            )
+          : status === 'NEEDS_WORK'
+            ? translate(
+                'auto.components.right.sidebar.HostedReviewActions.bitbucketChangesRequestedToast',
+                'Changes requested'
+              )
+            : translate(
+                'auto.components.right.sidebar.HostedReviewActions.bitbucketReviewClearedToast',
+                'Review cleared'
+              )
+      )
+      await onRefreshReview()
+    }
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Review status update failed'
+    setStatusError(message)
+    toast.error(message)
+  } finally {
+    setStatusUpdating(null)
+  }
+}
+
 export type UseBitbucketReviewStatusResult = {
   statusUpdating: BitbucketReviewStatus | null
   statusError: string | null
@@ -28,41 +83,15 @@ export function useBitbucketReviewStatus({
 
   const handleSetReviewStatus = useCallback(
     async (status: BitbucketReviewStatus) => {
-      if (statusUpdating) {
-        return
-      }
-      setStatusUpdating(status)
-      setStatusError(null)
-      try {
-        const result = await setBitbucketHostedReviewStatus({ repo, prNumber, status })
-        if (!result.ok) {
-          setStatusError(codeHostErrorText(result))
-        } else {
-          toast.success(
-            status === 'APPROVED'
-              ? translate(
-                  'auto.components.right.sidebar.HostedReviewActions.bitbucketApprovedToast',
-                  'Pull request approved'
-                )
-              : status === 'NEEDS_WORK'
-                ? translate(
-                    'auto.components.right.sidebar.HostedReviewActions.bitbucketChangesRequestedToast',
-                    'Changes requested'
-                  )
-                : translate(
-                    'auto.components.right.sidebar.HostedReviewActions.bitbucketReviewClearedToast',
-                    'Review cleared'
-                  )
-          )
-          await onRefreshReview()
-        }
-      } catch (err) {
-        const message = err instanceof Error ? err.message : 'Review status update failed'
-        setStatusError(message)
-        toast.error(message)
-      } finally {
-        setStatusUpdating(null)
-      }
+      await runBitbucketReviewStatusUpdate({
+        status,
+        statusUpdating,
+        repo,
+        prNumber,
+        setStatusUpdating,
+        setStatusError,
+        onRefreshReview
+      })
     },
     [onRefreshReview, prNumber, repo, statusUpdating]
   )

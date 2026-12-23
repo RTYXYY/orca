@@ -1,20 +1,23 @@
 import type { TaskPageComposerActionsModel } from '../use-task-page-composer-actions'
-import { getIntlLocale, translate } from '@/i18n/i18n'
+import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { ExternalLink } from 'lucide-react'
+import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 
 export function TaskPageBitbucketItemList({
   model
 }: {
   model: TaskPageComposerActionsModel
 }): React.JSX.Element | null {
+  const t = useTranslate()
+  const intlLocale = useIntlLocale()
   const { bitbucketItems, bitbucketLoading, bitbucketError, bitbucketEmptyState } = model
   return (
     <div className="flex min-h-0 max-h-full flex-col rounded-md border border-t-0 border-border/50 bg-muted/50 overflow-hidden rounded-t-none shadow-sm">
       <div className="flex-none grid grid-cols-[80px_minmax(0,3fr)_120px_110px_50px] gap-3 border-b border-border/50 px-3 py-2 text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
-        <span>{translate('auto.components.TaskPage.eb10c32872', 'ID')}</span>
-        <span>{translate('auto.components.TaskPage.16cba35bee', 'Title')}</span>
-        <span>{translate('auto.components.TaskPage.00b7ffb952', 'Type / State')}</span>
-        <span>{translate('auto.components.TaskPage.f362667d55', 'Updated')}</span>
+        <span>{t('auto.components.TaskPage.eb10c32872', 'ID')}</span>
+        <span>{t('auto.components.TaskPage.16cba35bee', 'Title')}</span>
+        <span>{t('auto.components.TaskPage.00b7ffb952', 'Type / State')}</span>
+        <span>{t('auto.components.TaskPage.f362667d55', 'Updated')}</span>
         <span />
       </div>
       <div
@@ -63,7 +66,7 @@ export function TaskPageBitbucketItemList({
               tabIndex={0}
               key={`${item.repoId}:${item.repoHostId ?? ''}:${item.id}`}
               onClick={() => {
-                void window.api.shell.openUrl(item.url)
+                void openAppHttpLink(item.url)
               }}
               onKeyDown={(e) => {
                 if (e.target !== e.currentTarget) {
@@ -71,7 +74,7 @@ export function TaskPageBitbucketItemList({
                 }
                 if (e.key === 'Enter' || e.key === ' ') {
                   e.preventDefault()
-                  void window.api.shell.openUrl(item.url)
+                  void openAppHttpLink(item.url)
                 }
               }}
               className="grid w-full cursor-pointer gap-3 px-3 py-2 text-left grid-cols-[80px_minmax(0,3fr)_120px_110px_50px] hover:bg-muted/50"
@@ -79,25 +82,20 @@ export function TaskPageBitbucketItemList({
               <span className="font-mono text-xs text-muted-foreground">#{item.number}</span>
               <span className="min-w-0 truncate text-sm">{item.title}</span>
               <span className="text-xs text-muted-foreground">
-                {translate('auto.components.TaskPage.bitbucketPR', 'PR')} ·{' '}
-                {item.isDraft
-                  ? translate('auto.components.TaskPage.bitbucketDraft', 'draft')
-                  : item.state}
+                {t('auto.components.TaskPage.bitbucketPR', 'PR')} ·{' '}
+                {item.isDraft ? t('auto.components.TaskPage.bitbucketDraft', 'draft') : item.state}
               </span>
               <span className="text-xs text-muted-foreground">
-                {item.updatedAt ? new Date(item.updatedAt).toLocaleDateString(getIntlLocale()) : ''}
+                {item.updatedAt ? new Date(item.updatedAt).toLocaleDateString(intlLocale) : ''}
               </span>
               <div className="flex items-center justify-end gap-1">
                 <button
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation()
-                    void window.api.shell.openUrl(item.url)
+                    void openAppHttpLink(item.url)
                   }}
-                  aria-label={translate(
-                    'auto.components.TaskPage.openInBitbucket',
-                    'Open in Bitbucket'
-                  )}
+                  aria-label={t('auto.components.TaskPage.openInBitbucket', 'Open in Bitbucket')}
                   className="text-muted-foreground hover:text-foreground"
                 >
                   <ExternalLink className="size-3.5" />

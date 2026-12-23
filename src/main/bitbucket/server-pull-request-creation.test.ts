@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const { gitExecFileAsyncMock, baseUrlMock } = vi.hoisted(() => ({
+const { gitExecFileAsyncMock, baseUrlMock, hasCredentialMock } = vi.hoisted(() => ({
   gitExecFileAsyncMock: vi.fn(),
-  baseUrlMock: vi.fn<() => string | null>()
+  baseUrlMock: vi.fn<() => string | null>(),
+  hasCredentialMock: vi.fn<() => Promise<boolean>>()
 }))
 
 vi.mock('../git/command-runner/git-exec-file', () => ({
@@ -11,7 +12,8 @@ vi.mock('../git/command-runner/git-exec-file', () => ({
 
 vi.mock('./server-auth-config', async (importActual) => ({
   ...(await importActual<typeof ServerAuthConfig>()),
-  getBitbucketServerBaseUrl: baseUrlMock
+  getBitbucketServerBaseUrl: baseUrlMock,
+  hasBitbucketServerCredential: hasCredentialMock
 }))
 
 vi.mock('../source-control/pull-request-template', () => ({
@@ -79,7 +81,10 @@ describe('Bitbucket Server pull request creation', () => {
     process.env = { ...OLD_ENV }
     process.env.ORCA_BITBUCKET_SERVER_BASE_URL = BASE
     process.env.ORCA_BITBUCKET_SERVER_TOKEN = 't0k'
-    baseUrlMock.mockReturnValue(BASE)
+    baseUrlMock.mockResolvedValue(BASE)
+    hasCredentialMock.mockImplementation(async () =>
+      Boolean(process.env.ORCA_BITBUCKET_SERVER_BASE_URL && process.env.ORCA_BITBUCKET_SERVER_TOKEN)
+    )
     gitExecFileAsyncMock.mockReset()
     gitExecFileAsyncMock.mockResolvedValue({ stdout: `${BASE}/scm/prj/repo.git\n`, stderr: '' })
     _resetBitbucketServerRepoRefCache()
@@ -281,10 +286,10 @@ describe('Bitbucket Server pull request creation', () => {
     }
   )
 
-  it('needs a server credential to offer creation', () => {
-    expect(isBitbucketServerReviewCreationAuthenticated()).toBe(true)
+  it('needs a server credential to offer creation', async () => {
+    expect(await isBitbucketServerReviewCreationAuthenticated()).toBe(true)
     delete process.env.ORCA_BITBUCKET_SERVER_TOKEN
     delete process.env.ORCA_BITBUCKET_SERVER_BASE_URL
-    expect(isBitbucketServerReviewCreationAuthenticated()).toBe(false)
+    expect(await isBitbucketServerReviewCreationAuthenticated()).toBe(false)
   })
 })

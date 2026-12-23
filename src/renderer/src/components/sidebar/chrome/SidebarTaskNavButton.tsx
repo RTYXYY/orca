@@ -108,28 +108,29 @@ export function SidebarTaskNavButton(): React.JSX.Element | null {
     [rawVisibleTaskProviders]
   )
   const preflightStatusCurrent = preflightStatusContextKey === expectedPreflightContextKey
+  const glabInstalled = preflightStatus?.glab?.installed === true
+  const bitbucketConfigured = preflightStatus?.bitbucket?.configured === true
+  const bitbucketAuthenticated = preflightStatus?.bitbucket?.authenticated === true
   const visibleTaskProviders = React.useMemo(
     () =>
       restoreAvailableDefaultTaskProvider(
         preferredVisibleTaskProviders,
         {
-          gitlabInstalled: preflightStatusCurrent && preflightStatus?.glab?.installed === true,
+          gitlabInstalled: preflightStatusCurrent && glabInstalled,
           bitbucketConnected:
-            preflightStatusCurrent &&
-            preflightStatus?.bitbucket?.configured === true &&
-            preflightStatus.bitbucket.authenticated === true,
+            preflightStatusCurrent && bitbucketConfigured && bitbucketAuthenticated,
           linearConnected: linearStatus.connected === true
         },
         defaultTaskSource
       ),
     [
+      bitbucketAuthenticated,
+      bitbucketConfigured,
       defaultTaskSource,
+      glabInstalled,
       linearStatus.connected,
       preferredVisibleTaskProviders,
-      preflightStatus?.bitbucket?.configured,
-      preflightStatus?.bitbucket?.authenticated,
-      preflightStatusCurrent,
-      preflightStatus?.glab?.installed
+      preflightStatusCurrent
     ]
   )
   const resolvedDefaultTaskSource = React.useMemo(

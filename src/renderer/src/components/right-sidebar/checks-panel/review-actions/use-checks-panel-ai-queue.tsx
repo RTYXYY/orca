@@ -20,7 +20,6 @@ import type { PRCommentGroup } from '../../../../../../shared/source-control/rev
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store/index'
 import { deriveRunningAgentSendTargets } from '@/lib/agent-session/messaging/running-agent-targets'
-import { translate } from '@/i18n/i18n'
 
 import type { ChecksPanelContextState } from '../review-state/use-checks-panel-context-state'
 import type { ChecksPanelControllerState } from '../panel/use-checks-panel-controller-state'
@@ -279,10 +278,7 @@ export function useChecksPanelAiQueue(model: ChecksPanelAiQueueInput) {
           worktreeId: activeWorktreeId,
           source: 'diff-notes',
           prompt,
-          label: translate(
-            'auto.components.right.sidebar.ChecksPanel.c0ab85ba6b',
-            'Send PR comments to'
-          ),
+          label: t('auto.components.right.sidebar.ChecksPanel.c0ab85ba6b', 'Send PR comments to'),
           launchSource: 'task_page',
           onPromptDelivered: () => {
             callbacks.onLaunched()

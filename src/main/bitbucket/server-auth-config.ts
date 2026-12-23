@@ -1,7 +1,7 @@
 import { envValue } from './bitbucket-auth-config'
 import {
   getStoredBitbucketServerMetadata,
-  hasStoredBitbucketServerCredentialSync,
+  hasStoredBitbucketServerCredential,
   loadStoredBitbucketServerSecret
 } from './server-credential-store'
 
@@ -42,18 +42,16 @@ export function hasEnvBitbucketServerCredential(): boolean {
 }
 
 // Plaintext only, never decrypts: called on every repo detection.
-export function getBitbucketServerBaseUrl(): string | null {
+export async function getBitbucketServerBaseUrl(): Promise<string | null> {
   const env = envAuthConfig()
   if (env) {
     return env.baseUrl
   }
-  return hasStoredBitbucketServerCredentialSync()
-    ? (getStoredBitbucketServerMetadata()?.baseUrl ?? null)
-    : null
+  return (await getStoredBitbucketServerMetadata())?.baseUrl ?? null
 }
 
-export function hasBitbucketServerCredential(): boolean {
-  return hasEnvBitbucketServerCredential() || hasStoredBitbucketServerCredentialSync()
+export async function hasBitbucketServerCredential(): Promise<boolean> {
+  return hasEnvBitbucketServerCredential() || (await hasStoredBitbucketServerCredential())
 }
 
 export async function resolveBitbucketServerAuthConfig(): Promise<BitbucketServerAuthConfig> {
@@ -63,7 +61,7 @@ export async function resolveBitbucketServerAuthConfig(): Promise<BitbucketServe
   }
   try {
     const secret = await loadStoredBitbucketServerSecret()
-    const baseUrl = getStoredBitbucketServerMetadata()?.baseUrl ?? null
+    const baseUrl = (await getStoredBitbucketServerMetadata())?.baseUrl ?? null
     // Why: the sealed envelope decides where the token goes; a torn or edited plaintext
     // URL that disagrees with it must not redirect the token to another host.
     return secret?.baseUrl && secret.baseUrl === baseUrl

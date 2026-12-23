@@ -1,4 +1,7 @@
-import { createRemoteRefProbeCache } from '../git/remotes/remote-ref-probe-cache'
+import {
+  createRemoteRefProbeCache,
+  type RemoteRefProbeCache
+} from '../git/remotes/remote-ref-probe-cache'
 import { getBitbucketServerBaseUrl } from './server-auth-config'
 
 export type BitbucketServerRepoRef = {
@@ -11,13 +14,22 @@ type LocalGitExecOptions = {
   wslDistro?: string
 }
 
-const repoRefProbeCache = createRemoteRefProbeCache((remoteUrl) =>
-  parseBitbucketServerRepoRef(remoteUrl, getBitbucketServerBaseUrl())
-)
+const repoRefProbeCachesByBaseUrl = new Map<string, RemoteRefProbeCache<BitbucketServerRepoRef>>()
+
+function repoRefProbeCacheFor(baseUrl: string): RemoteRefProbeCache<BitbucketServerRepoRef> {
+  let cache = repoRefProbeCachesByBaseUrl.get(baseUrl)
+  if (!cache) {
+    cache = createRemoteRefProbeCache((remoteUrl) =>
+      parseBitbucketServerRepoRef(remoteUrl, baseUrl)
+    )
+    repoRefProbeCachesByBaseUrl.set(baseUrl, cache)
+  }
+  return cache
+}
 
 /** @internal - also called when the server credential changes, so detection follows it at once. */
 export function _resetBitbucketServerRepoRefCache(): void {
-  repoRefProbeCache.clear()
+  repoRefProbeCachesByBaseUrl.clear()
 }
 
 function decodeSegment(value: string): string {
@@ -98,8 +110,9 @@ export async function getBitbucketServerRepoRef(
   localGitOptions: LocalGitExecOptions = {}
 ): Promise<BitbucketServerRepoRef | null> {
   // Why: skip the git remote read entirely for the common case of no registered server.
-  if (!getBitbucketServerBaseUrl()) {
+  const baseUrl = await getBitbucketServerBaseUrl()
+  if (!baseUrl) {
     return null
   }
-  return repoRefProbeCache.get(repoPath, 'origin', connectionId, localGitOptions)
+  return repoRefProbeCacheFor(baseUrl).get(repoPath, 'origin', connectionId, localGitOptions)
 }

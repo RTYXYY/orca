@@ -1,9 +1,10 @@
 import { useState } from 'react'
+import { runWithFinally } from '@/lib/run-with-finally'
 import { ImeTextarea } from '@/lib/text-input/ime/ime-text-field'
 import { CornerDownLeft } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useMountedRef } from '@/hooks/useMountedRef'
-import { translate } from '@/i18n/i18n'
+import { useTranslate } from '@/i18n/use-translate'
 
 type Props = {
   onReply: (body: string) => Promise<boolean>
@@ -19,6 +20,7 @@ function resizeReplyTextarea(textarea: HTMLTextAreaElement): boolean {
 
 /** Inline reply composer for remote diff comment threads (e.g. Bitbucket DC PR comments). */
 export function DiffCommentReplyComposer({ onReply, onContentResize }: Props) {
+  const t = useTranslate()
   const [draft, setDraft] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const mountedRef = useMountedRef()
@@ -37,18 +39,23 @@ export function DiffCommentReplyComposer({ onReply, onContentResize }: Props) {
       return
     }
     setSubmitting(true)
-    try {
-      const ok = await onReply(trimmed)
-      if (ok && mountedRef.current) {
-        close()
+    await runWithFinally(
+      async () => {
+        try {
+          const ok = await onReply(trimmed)
+          if (ok && mountedRef.current) {
+            close()
+          }
+        } catch (err) {
+          console.error('Failed to submit diff comment reply:', err)
+        }
+      },
+      () => {
+        if (mountedRef.current) {
+          setSubmitting(false)
+        }
       }
-    } catch (err) {
-      console.error('Failed to submit diff comment reply:', err)
-    } finally {
-      if (mountedRef.current) {
-        setSubmitting(false)
-      }
-    }
+    )
   }
 
   return (
@@ -80,7 +87,7 @@ export function DiffCommentReplyComposer({ onReply, onContentResize }: Props) {
       />
       <div className="orca-diff-comment-popover-footer">
         <Button variant="ghost" size="sm" onClick={close} disabled={submitting}>
-          {translate('auto.components.diff.comments.DiffCommentCard.0203bed775', 'Cancel')}
+          {t('auto.components.diff.comments.DiffCommentCard.0203bed775', 'Cancel')}
         </Button>
         <Button
           size="sm"
@@ -88,14 +95,11 @@ export function DiffCommentReplyComposer({ onReply, onContentResize }: Props) {
           disabled={!canSubmit}
           title={
             submitting
-              ? translate(
-                  'auto.components.diff.comments.DiffCommentCard.replySubmitting',
-                  'Replying…'
-                )
+              ? t('auto.components.diff.comments.DiffCommentCard.replySubmitting', 'Replying…')
               : undefined
           }
         >
-          {translate('auto.components.diff.comments.DiffCommentCard.replySubmit', 'Reply')}
+          {t('auto.components.diff.comments.DiffCommentCard.replySubmit', 'Reply')}
           <CornerDownLeft className="ml-1 size-3 opacity-70" />
         </Button>
       </div>

@@ -180,6 +180,19 @@ import {
   AutomationUpdate
 } from './automations/automation-params'
 import {
+  BitbucketAddPRTask,
+  BitbucketMergePr,
+  BitbucketPRComment,
+  BitbucketPRCommentReply,
+  BitbucketPRCommentThreadResolve,
+  BitbucketPRComments,
+  BitbucketPRLineComment,
+  BitbucketPRList,
+  BitbucketPRReviewStatus,
+  BitbucketPRTasks,
+  BitbucketSetPRTaskState
+} from './bitbucket-params'
+import {
   BotAvatarRead,
   BotAvatarUpload,
   BotSlackIconUpload,
@@ -974,19 +987,6 @@ import {
 } from './skills/skills-params'
 import { BitbucketConnectParams } from './source-control/bitbucket-params'
 import {
-  BitbucketAddPRTask,
-  BitbucketMergePr,
-  BitbucketPRComment,
-  BitbucketPRCommentReply,
-  BitbucketPRCommentThreadResolve,
-  BitbucketPRComments,
-  BitbucketPRLineComment,
-  BitbucketPRList,
-  BitbucketPRReviewStatus,
-  BitbucketPRTasks,
-  BitbucketSetPRTaskState
-} from './bitbucket-params'
-import {
   GitAbortOperation,
   GitBlame,
   GitBranchCompare,
@@ -1507,6 +1507,8 @@ export const RPC_PARAMS_BY_METHOD = {
   'bitbucket.addPRCommentReply': BitbucketPRCommentReply,
   'bitbucket.addPRLineComment': BitbucketPRLineComment,
   'bitbucket.addPRTask': BitbucketAddPRTask,
+  'bitbucket.connect': BitbucketConnectParams,
+  'bitbucket.disconnect': null,
   'bitbucket.listPRs': BitbucketPRList,
   'bitbucket.mergePR': BitbucketMergePr,
   'bitbucket.prComments': BitbucketPRComments,
@@ -1514,8 +1516,6 @@ export const RPC_PARAMS_BY_METHOD = {
   'bitbucket.resolvePRCommentThread': BitbucketPRCommentThreadResolve,
   'bitbucket.setPRReviewStatus': BitbucketPRReviewStatus,
   'bitbucket.setPRTaskState': BitbucketSetPRTaskState,
-  'bitbucket.connect': BitbucketConnectParams,
-  'bitbucket.disconnect': null,
   'bitbucket.status': null,
   'botShare.provisionPhone': BotShareProvisionPhoneParams,
   'botShare.revokePhone': BotShareRevokePhoneParams,

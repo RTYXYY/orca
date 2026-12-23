@@ -319,7 +319,15 @@ export function useChecksPanelAiAcknowledgement(model: ChecksPanelAiAcknowledgem
           : translate('auto.components.right.sidebar.ChecksPanel.6f2a8d13b4', 'Started the agent.')
       )
     },
-    [clearSentCommentSelection, resolveReviewThread, setComments, asyncResultKeyRef]
+    [
+      addPRConversationComment,
+      addPRReviewCommentReply,
+      asyncResultKeyRef,
+      clearSentCommentSelection,
+      commentsRef,
+      resolveReviewThread,
+      setComments
+    ]
   )
 
   const commentLaunchCallbacks = (
