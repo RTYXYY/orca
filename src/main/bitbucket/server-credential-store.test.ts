@@ -9,7 +9,7 @@ let tempHome = ''
 
 async function loadModules() {
   vi.resetModules()
-  const { setSecretStore } = await import('../../shared/secret-store')
+  const { setSecretStore } = await import('../../shared/secure-storage/secret-store')
   setSecretStore({
     isEncryptionAvailable: () => true,
     encryptString: (value) => Buffer.concat([Buffer.from([0x00]), Buffer.from(value)]),
@@ -47,7 +47,7 @@ describe('Bitbucket Server credential store', () => {
 
     expect(config.getBitbucketServerBaseUrl()).toBe('https://bitbucket.example.com')
     expect(config.hasBitbucketServerCredential()).toBe(true)
-    expect(config.resolveBitbucketServerAuthConfig()).toEqual({
+    expect(await config.resolveBitbucketServerAuthConfig()).toEqual({
       baseUrl: 'https://bitbucket.example.com',
       accessToken: 't0k'
     })
@@ -70,7 +70,7 @@ describe('Bitbucket Server credential store', () => {
     const { config } = await loadModules()
 
     expect(config.getBitbucketServerBaseUrl()).toBe('https://env.example.com')
-    expect(config.resolveBitbucketServerAuthConfig()).toEqual({
+    expect(await config.resolveBitbucketServerAuthConfig()).toEqual({
       baseUrl: 'https://env.example.com',
       accessToken: 'env'
     })
@@ -115,7 +115,7 @@ describe('Bitbucket Server credential store', () => {
     )
     const { config } = await loadModules()
 
-    expect(config.resolveBitbucketServerAuthConfig().accessToken).toBeNull()
+    expect((await config.resolveBitbucketServerAuthConfig()).accessToken).toBeNull()
   })
 
   it.each([
@@ -132,7 +132,7 @@ describe('Bitbucket Server credential store', () => {
     const { config } = await loadModules()
 
     expect(config.getBitbucketServerBaseUrl()).toBe('https://stored.example.com')
-    expect(config.resolveBitbucketServerAuthConfig()).toEqual({
+    expect(await config.resolveBitbucketServerAuthConfig()).toEqual({
       baseUrl: 'https://stored.example.com',
       accessToken: 'stored'
     })

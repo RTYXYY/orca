@@ -1,5 +1,5 @@
-import type { ExecutionHostId } from '../../shared/execution-host'
-import type { PRComment } from '../../shared/github/comment-types'
+import type { ExecutionHostId } from '../../shared/execution-host/execution-host'
+import type { PRComment } from '../../shared/github/comments/comment-types'
 import {
   HostedReviewApiRequestError,
   requestHostedReviewJson
@@ -44,7 +44,7 @@ async function resolveRepoApiPath(
   options: HostedReviewExecutionOptions,
   unavailableError: string
 ): Promise<{ baseUrl: string; repoApiPath: string } | { error: string }> {
-  const config = resolveBitbucketServerAuthConfig()
+  const config = await resolveBitbucketServerAuthConfig()
   if (!config.baseUrl || !config.accessToken) {
     return {
       error: 'Bitbucket Data Center is not connected. Connect it in Settings > Integrations first.'
@@ -71,7 +71,7 @@ async function postComment(
     `${baseUrl}${repoApiPath}/pull-requests/${encodeURIComponent(String(prNumber))}/comments`
   )
   try {
-    const config = resolveBitbucketServerAuthConfig()
+    const config = await resolveBitbucketServerAuthConfig()
     // SAFETY: DC returns the created comment as JSON; mapBitbucketServerComment validates fields.
     const raw = await requestHostedReviewJson<RawBitbucketServerComment>(
       url,
@@ -231,7 +231,7 @@ export async function resolveBitbucketServerPRCommentThread(
       {
         headers: {
           Accept: 'application/json',
-          ...serverAuthHeaders(resolveBitbucketServerAuthConfig())
+          ...serverAuthHeaders(await resolveBitbucketServerAuthConfig())
         }
       },
       COMMENT_POST_TIMEOUT_MS
@@ -247,7 +247,7 @@ export async function resolveBitbucketServerPRCommentThread(
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json',
-          ...serverAuthHeaders(resolveBitbucketServerAuthConfig())
+          ...serverAuthHeaders(await resolveBitbucketServerAuthConfig())
         },
         // Why: DC 8+ transitions comment state (RESOLVED/OPEN); a boolean resolved field is ignored.
         body: JSON.stringify({

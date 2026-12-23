@@ -4,7 +4,7 @@ import {
   hasHostedReviewLocalGitOptions,
   type HostedReviewExecutionOptions
 } from './hosted-review-git-options'
-import type { ExecutionHostId } from '../../shared/execution-host'
+import type { ExecutionHostId } from '../../shared/execution-host/execution-host'
 
 /** The forge CLIs (`gh`, `glab`, the REST clients) run here; only their git reads are host-routed. */
 export function forgeConnectionId(context: { executionHostId: ExecutionHostId }): string | null {

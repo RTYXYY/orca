@@ -3,7 +3,7 @@ import { GitPullRequestArrow, LoaderCircle } from 'lucide-react'
 import type { BitbucketServerConnectionStatus } from '../../../../shared/bitbucket-server-credentials'
 import { Button } from '@/components/ui/button'
 import { useMountedRef } from '@/hooks/useMountedRef'
-import { readIpcErrorMessage } from '@/lib/ipc-error'
+import { readIpcErrorMessage } from '@/runtime/errors/ipc-error'
 import { translate } from '@/i18n/i18n'
 import {
   IntegrationCardDetails,

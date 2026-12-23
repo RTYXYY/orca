@@ -230,11 +230,11 @@ export function DiffCommentCard({
                   <button
                     type="button"
                     className="orca-diff-comment-pill-btn"
-                    title={translate(
+                    title={t(
                       'auto.components.diff.comments.DiffCommentCard.replyToComment',
                       'Reply'
                     )}
-                    aria-label={translate(
+                    aria-label={t(
                       'auto.components.diff.comments.DiffCommentCard.replyToComment',
                       'Reply'
                     )}

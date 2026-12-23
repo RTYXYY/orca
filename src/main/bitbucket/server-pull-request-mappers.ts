@@ -2,7 +2,7 @@ import type {
   CheckStatus,
   PRMergeableState,
   PRReviewDecision
-} from '../../shared/github/pull-request-types'
+} from '../../shared/github/pull-requests/pull-request-types'
 import type { BitbucketPullRequestInfo } from './pull-request-mappers'
 
 export type RawBitbucketServerRef = {

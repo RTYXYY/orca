@@ -20,7 +20,7 @@ export async function serverRequestJson<T>(
     method?: string
   } = {}
 ): Promise<T> {
-  const config = resolveBitbucketServerAuthConfig()
+  const config = await resolveBitbucketServerAuthConfig()
   if (!config.baseUrl || !config.accessToken) {
     throw new HostedReviewApiRequestError('Bitbucket Server request failed: no usable credential')
   }

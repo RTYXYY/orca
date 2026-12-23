@@ -1,4 +1,4 @@
-import type { ExecutionHostId } from '../../shared/execution-host'
+import type { ExecutionHostId } from '../../shared/execution-host/execution-host'
 import {
   HostedReviewApiRequestError,
   requestHostedReviewJson
@@ -92,7 +92,7 @@ async function resolveRepoApiPath(
   options: HostedReviewExecutionOptions,
   unavailableError: string
 ): Promise<ResolvedContext> {
-  const config = resolveBitbucketServerAuthConfig()
+  const config = await resolveBitbucketServerAuthConfig()
   if (!config.baseUrl || !config.accessToken) {
     return {
       error:
@@ -144,7 +144,7 @@ export async function getBitbucketServerPRTasks(
         {
           headers: {
             Accept: 'application/json',
-            ...serverAuthHeaders(resolveBitbucketServerAuthConfig())
+            ...serverAuthHeaders(await resolveBitbucketServerAuthConfig())
           }
         },
         TASK_TIMEOUT_MS
@@ -199,7 +199,7 @@ export async function addBitbucketServerPRTask(
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json',
-          ...serverAuthHeaders(resolveBitbucketServerAuthConfig())
+          ...serverAuthHeaders(await resolveBitbucketServerAuthConfig())
         },
         body: JSON.stringify({ text, severity: 'BLOCKER' })
       },
@@ -233,7 +233,7 @@ async function getTaskCommentVersion(
       {
         headers: {
           Accept: 'application/json',
-          ...serverAuthHeaders(resolveBitbucketServerAuthConfig())
+          ...serverAuthHeaders(await resolveBitbucketServerAuthConfig())
         }
       },
       TASK_TIMEOUT_MS
@@ -290,7 +290,7 @@ export async function setBitbucketServerPRTaskState(
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json',
-          ...serverAuthHeaders(resolveBitbucketServerAuthConfig())
+          ...serverAuthHeaders(await resolveBitbucketServerAuthConfig())
         },
         body: JSON.stringify({ state, severity: 'BLOCKER', version })
       },

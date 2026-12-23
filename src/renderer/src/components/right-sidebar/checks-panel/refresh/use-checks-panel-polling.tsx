@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- Why: per-provider fetch closures share one loading-generation and result-key contract; extraction would duplicate the staleness guards. */
 import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import { useChecksDetailTimer } from './use-checks-detail-timer'
 import {
@@ -365,6 +366,7 @@ export function useChecksPanelPolling(model: ChecksPanelPollingInput) {
         branch,
         'bitbucket',
         targetPRNumber,
+        undefined,
         activeBitbucketReview?.headSha ?? null
       )
       if (isRequestCurrent?.() === false) {

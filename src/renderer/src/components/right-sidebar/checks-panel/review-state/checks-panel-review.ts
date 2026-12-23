@@ -7,6 +7,8 @@ import type {
 import { hostedReviewInfoFromGitHubPRInfo as gitHubPRToChecksPanelReview } from '../../../../../../shared/source-control/hosted-review/hosted-review-github'
 import { isGitHubPRSuppressed } from '../../../../../../shared/worktree/hosted-review/github-pr-suppression'
 
+export type { HostedReviewInfo as ChecksPanelReview }
+
 export type ChecksPanelReviewSelectionInput = {
   hostedReview: HostedReviewInfo | null | undefined
   pr: PRInfo | null | undefined

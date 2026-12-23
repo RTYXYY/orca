@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- Why: entry refresh and title actions share the same request-key and worktree identity; splitting them would let one branch claim the other's result. */
 import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import { forgeOwnerHostIdForWorkspace } from '@/runtime/source-control/forge/forge-credential-target'
 import { gitLabApiFor } from '@/runtime/repository-gitlab/gitlab-owner-api'
@@ -252,7 +253,6 @@ export function useChecksPanelEntryRefreshAndTitleActions(
               // result-key check lets details land only on the selected review, and a new selection loads its own.
               isRequestCurrent
             }))
-      }
       }
       return
     }

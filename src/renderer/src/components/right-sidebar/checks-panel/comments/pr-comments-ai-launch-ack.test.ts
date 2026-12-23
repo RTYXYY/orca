@@ -37,9 +37,14 @@ describe('acknowledgePRCommentsAfterAiLaunch', () => {
           comment: comment({ url: 'https://github.com/o/r/pull/1#issuecomment-7' })
         }
       ],
-      resolveThread: async (threadId) => {
-        resolved.push(threadId)
-        return threadId !== 'open-fails'
+      deps: {
+        resolveThread: async (threadId) => {
+          resolved.push(threadId)
+          return threadId !== 'open-fails'
+        },
+        canReply: false,
+        replyInThread: async () => false,
+        replyAsConversation: async () => false
       }
     })
 

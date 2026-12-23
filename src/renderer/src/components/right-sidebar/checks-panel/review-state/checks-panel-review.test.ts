@@ -7,7 +7,7 @@ import type {
 import {
   selectChecksPanelReview,
   type ChecksPanelReviewSelectionInput
-} from './checks-panel-review'
+} from '../review-state/checks-panel-review'
 
 function makeReview(provider: HostedReviewProvider, number = 42): HostedReviewInfo {
   return {

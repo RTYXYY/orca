@@ -1,7 +1,7 @@
 import { envValue } from './bitbucket-auth-config'
 import {
   getStoredBitbucketServerMetadata,
-  hasStoredBitbucketServerCredential,
+  hasStoredBitbucketServerCredentialSync,
   loadStoredBitbucketServerSecret
 } from './server-credential-store'
 
@@ -47,22 +47,22 @@ export function getBitbucketServerBaseUrl(): string | null {
   if (env) {
     return env.baseUrl
   }
-  return hasStoredBitbucketServerCredential()
+  return hasStoredBitbucketServerCredentialSync()
     ? (getStoredBitbucketServerMetadata()?.baseUrl ?? null)
     : null
 }
 
 export function hasBitbucketServerCredential(): boolean {
-  return hasEnvBitbucketServerCredential() || hasStoredBitbucketServerCredential()
+  return hasEnvBitbucketServerCredential() || hasStoredBitbucketServerCredentialSync()
 }
 
-export function resolveBitbucketServerAuthConfig(): BitbucketServerAuthConfig {
+export async function resolveBitbucketServerAuthConfig(): Promise<BitbucketServerAuthConfig> {
   const env = envAuthConfig()
   if (env) {
     return env
   }
   try {
-    const secret = loadStoredBitbucketServerSecret()
+    const secret = await loadStoredBitbucketServerSecret()
     const baseUrl = getStoredBitbucketServerMetadata()?.baseUrl ?? null
     // Why: the sealed envelope decides where the token goes; a torn or edited plaintext
     // URL that disagrees with it must not redirect the token to another host.

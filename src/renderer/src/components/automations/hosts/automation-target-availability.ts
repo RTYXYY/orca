@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- Why: availability folds provider, host, SSH and task-source gating into one decision surface so every refusal reason stays consistent. */
 import {
   automationHostReselectionMessage,
   type AutomationCapturedOwner
@@ -25,43 +26,6 @@ import type { Worktree } from '../../../../../shared/worktree/types'
 import type { RuntimeEnvironmentSshBucket } from '../../../store/slices/ssh/runtime-environment-ssh'
 import type { TaskSourceContext } from '../../../../../shared/work-items/task-source-context'
 import type { TaskSourceHostAvailability } from '../../task-page/source-selection/task-source-context-summary'
-
-import type { AutomationTargetAvailability } from './automation-target-availability-types'
-import { projectHostSetupStateCopy } from '../runs/automation-run-error-copy'
-
-type AutomationTargetAvailabilityArgs = {
-  automation: Automation
-  capturedOwner?: AutomationCapturedOwner
-  repo: Repo | null | undefined
-  workspace: Worktree | null | undefined
-  projectHostSetups: readonly ProjectHostSetup[]
-  sshConnectionStates: ReadonlyMap<string, Pick<SshConnectionState, 'status'>>
-  sshStateByEnvironment?: ReadonlyMap<string, RuntimeEnvironmentSshBucket>
-  runtimeStatusByEnvironmentId?: ReadonlyMap<string, RuntimeEnvironmentStatus>
-  automationHostTarget?: AutomationHostTarget | null
-  sourceHostAvailability?: readonly TaskSourceHostAvailability[]
-}
-
-export function getAutomationTargetAvailability(
-  {
-    automation,
-    capturedOwner,
-    repo,
-    workspace,
-    projectHostSetups,
-    sshConnectionStates,
-    sshStateByEnvironment,
-    runtimeStatusByEnvironmentId,
-    automationHostTarget,
-    sourceHostAvailability
-  }: AutomationTargetAvailabilityArgs,
-  t: Translate = translate
-): AutomationTargetAvailability {
-  // A bot run needs no project; the host checks the bot itself and refuses a deleted or paused one.
-  if (automation.bot) {
-    return { canRunNow: true, reason: 'available', message: null }
-  }
-  const reselection = automationHostReselectionMessage(capturedOwner, t)
 
 import type { AutomationTargetAvailability } from './automation-target-availability-types'
 import { projectHostSetupStateCopy } from '../runs/automation-run-error-copy'

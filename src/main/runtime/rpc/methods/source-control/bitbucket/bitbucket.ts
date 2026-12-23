@@ -60,36 +60,49 @@ export const BITBUCKET_METHODS = [
     params: null,
     // Metadata only: status never decrypts the secret or returns it.
     handler: async () => getBitbucketConnectionStatus()
-  })
+  }),
 
   defineMethod({
     name: 'bitbucket.mergePR',
     permission: 'workspace',
+    share: 'not-shared',
     params: BitbucketMergePr,
-    handler: async (params, { runtime }) => runtime.mergeBitbucketRepoPR(params.repo, params.prNumber)
+    handler: async (params, { runtime }) =>
+      runtime.mergeBitbucketRepoPR(params.repo, params.prNumber)
   }),
   defineMethod({
     name: 'bitbucket.listPRs',
     permission: 'workspace',
+    share: 'not-shared',
     params: BitbucketPRList,
-    handler: async (params, { runtime }) => runtime.listBitbucketRepoPullRequests(params.repo, params.filter)
+    handler: async (params, { runtime }) =>
+      runtime.listBitbucketRepoPullRequests(params.repo, params.filter)
   }),
   defineMethod({
     name: 'bitbucket.prComments',
     permission: 'workspace',
+    share: 'not-shared',
     params: BitbucketPRComments,
-    handler: async (params, { runtime }) => runtime.getBitbucketRepoPRComments(params.repo, params.prNumber)
+    handler: async (params, { runtime }) =>
+      runtime.getBitbucketRepoPRComments(params.repo, params.prNumber)
   }),
   defineMethod({
     name: 'bitbucket.addPRCommentReply',
     permission: 'workspace',
+    share: 'not-shared',
     params: BitbucketPRCommentReply,
     handler: async (params, { runtime }) =>
-      runtime.replyToBitbucketRepoPRComment(params.repo, params.prNumber, params.parentCommentId, params.body)
+      runtime.replyToBitbucketRepoPRComment(
+        params.repo,
+        params.prNumber,
+        params.parentCommentId,
+        params.body
+      )
   }),
   defineMethod({
     name: 'bitbucket.addPRLineComment',
     permission: 'workspace',
+    share: 'not-shared',
     params: BitbucketPRLineComment,
     handler: async (params, { runtime }) =>
       runtime.addBitbucketRepoPRLineComment(params.repo, params.prNumber, {
@@ -101,11 +114,11 @@ export const BITBUCKET_METHODS = [
         fromHash: params.fromHash,
         toHash: params.toHash
       })
-  })
-),
+  }),
   defineMethod({
     name: 'bitbucket.addPRComment',
     permission: 'workspace',
+    share: 'not-shared',
     params: BitbucketPRComment,
     handler: async (params, { runtime }) =>
       runtime.addBitbucketRepoPRComment(params.repo, params.prNumber, params.body)
@@ -113,6 +126,7 @@ export const BITBUCKET_METHODS = [
   defineMethod({
     name: 'bitbucket.resolvePRCommentThread',
     permission: 'workspace',
+    share: 'not-shared',
     params: BitbucketPRCommentThreadResolve,
     handler: async (params, { runtime }) =>
       runtime.resolveBitbucketRepoPRCommentThread(
@@ -125,6 +139,7 @@ export const BITBUCKET_METHODS = [
   defineMethod({
     name: 'bitbucket.setPRReviewStatus',
     permission: 'workspace',
+    share: 'not-shared',
     params: BitbucketPRReviewStatus,
     handler: async (params, { runtime }) =>
       runtime.setBitbucketRepoPRReviewStatus(params.repo, params.prNumber, params.status)
@@ -132,6 +147,7 @@ export const BITBUCKET_METHODS = [
   defineMethod({
     name: 'bitbucket.prTasks',
     permission: 'workspace',
+    share: 'not-shared',
     params: BitbucketPRTasks,
     handler: async (params, { runtime }) =>
       runtime.getBitbucketRepoPRTasks(params.repo, params.prNumber)
@@ -139,6 +155,7 @@ export const BITBUCKET_METHODS = [
   defineMethod({
     name: 'bitbucket.addPRTask',
     permission: 'workspace',
+    share: 'not-shared',
     params: BitbucketAddPRTask,
     handler: async (params, { runtime }) =>
       runtime.addBitbucketRepoPRTask(params.repo, params.prNumber, params.text)
@@ -146,6 +163,7 @@ export const BITBUCKET_METHODS = [
   defineMethod({
     name: 'bitbucket.setPRTaskState',
     permission: 'workspace',
+    share: 'not-shared',
     params: BitbucketSetPRTaskState,
     handler: async (params, { runtime }) =>
       runtime.setBitbucketRepoPRTaskState(params.repo, params.prNumber, params.taskId, params.state)

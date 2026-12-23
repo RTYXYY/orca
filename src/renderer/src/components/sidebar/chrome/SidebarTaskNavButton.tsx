@@ -221,7 +221,7 @@ export function SidebarTaskNavButton(): React.JSX.Element | null {
             ) : null}
             {visibleTaskProviders.includes('bitbucket') ? (
               <TaskProviderShortcut
-                label={translate(
+                label={t(
                   'auto.components.sidebar.SidebarNav.openBitbucketTasks',
                   'Open Bitbucket tasks'
                 )}

@@ -1,4 +1,4 @@
-import type { ExecutionHostId } from '../../shared/execution-host'
+import type { ExecutionHostId } from '../../shared/execution-host/execution-host'
 import {
   HostedReviewApiRequestError,
   requestHostedReviewJson
@@ -92,7 +92,7 @@ export async function setBitbucketServerPRReviewStatus(
 ): Promise<SetBitbucketServerPRReviewStatusResult> {
   const actionLabel =
     status === 'APPROVED' ? 'Approve' : status === 'NEEDS_WORK' ? 'Needs work' : 'Undo review'
-  const config = resolveBitbucketServerAuthConfig()
+  const config = await resolveBitbucketServerAuthConfig()
   if (!config.baseUrl || !config.accessToken) {
     return {
       ok: false,

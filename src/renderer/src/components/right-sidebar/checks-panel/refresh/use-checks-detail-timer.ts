@@ -57,7 +57,6 @@ export function useChecksDetailTimer({
   }
   const refreshRef = useRef<(() => void) | null>(null)
   const forceNextFetchRef = useRef(false)
-  const isGitLabReview = activeGitLabReview !== null
   const isBitbucketReview = activeBitbucketReview !== null
   const lastIdentityRef = useRef<string | null>(null)
   const lastAttemptAtRef = useRef(-Infinity)

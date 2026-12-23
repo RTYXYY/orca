@@ -1,5 +1,6 @@
-import type { PRComment } from '../../../../../../shared/github/comment-types'
-import type { PRInfo } from '../../../../../../shared/github/pull-request-types'
+import type { PRComment } from '../../../../../../shared/github/comments/comment-types'
+import type { GitLabProjectRef } from '../../../../../../shared/gitlab/gitlab-types'
+import type { PRInfo } from '../../../../../../shared/github/pull-requests/pull-request-types'
 import type { HostedReviewInfo } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 import {
   getPRCommentGroupRoot as getPRCommentGroupReplyTarget,
@@ -263,6 +264,7 @@ export type PendingPRCommentAiAckGitlabTarget = {
   iid: number
   /** The MR's credential host, pinned at launch; repo ids can repeat across hosts. */
   ownerHostId: string
+  projectRef?: GitLabProjectRef
 }
 
 /** Bitbucket Data Center ack target; nested replies use comment ids, no thread resolve API. */

@@ -1,8 +1,13 @@
 import { useCallback, useLayoutEffect, useRef } from 'react'
 import { toast } from 'sonner'
+import { mergePRCommentIntoList } from '@/store/github/comments/pr-comment-cache'
 import {
   acknowledgePRCommentsAfterAiLaunch,
+  attachPRReviewReplyParent,
+  canPostPRReviewThreadReply,
   checksPanelReviewStableKey,
+  hasPRCommentGroupNeedingReply,
+  resolvePRReviewReplyThreadId,
   setPendingPRCommentAiAck,
   takePendingPRCommentAiAck
 } from '../comments/pr-comments-ai-launch-ack'
@@ -17,15 +22,19 @@ import {
   replyToBitbucketReviewComment
 } from '../bitbucket-review-client'
 import { clearPRCommentsListSelection } from '../comments/pr-comments-list-selection'
-import type { Repo } from '../../../../../../shared/repo-types'
+import type { Repo } from '../../../../../../shared/repository/repo-types'
 import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import type { ChecksAgentComposerState } from '../panel/panel-state-types'
-import type { HostedReviewInfo as ChecksPanelReview } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
+import type { ChecksPanelReview } from '../review-state/checks-panel-review'
+import { codeHostErrorText } from '@/lib/source-control/remote/code-host-error-copy'
 
 type ChecksPanelAiAcknowledgementInput = Pick<
   ChecksPanelControllerState,
+  | 'addPRConversationComment'
+  | 'addPRReviewCommentReply'
   | 'asyncResultKeyRef'
+  | 'commentsRef'
   | 'claimedCommentResolutionRef'
   | 'commentsSelectionClearTokenRef'
   | 'pendingCommentResolutionRef'
@@ -41,8 +50,11 @@ type ChecksPanelAiAcknowledgementInput = Pick<
 export function useChecksPanelAiAcknowledgement(model: ChecksPanelAiAcknowledgementInput) {
   const t = useTranslate()
   const {
+    addPRConversationComment,
+    addPRReviewCommentReply,
     asyncResultKeyRef,
     claimedCommentResolutionRef,
+    commentsRef,
     commentsSelectionClearTokenRef,
     fetchComments,
     fetchGitLabDetails,

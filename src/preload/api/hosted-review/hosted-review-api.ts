@@ -7,7 +7,7 @@ import type {
   BitbucketServerConnectArgs,
   BitbucketServerConnectionStatus,
   BitbucketServerConnectResult
-} from '../../shared/bitbucket-server-credentials'
+} from '../../../shared/bitbucket-server-credentials'
 import type {
   CreateHostedReviewArgs,
   CreateHostedReviewResult,

@@ -12,6 +12,9 @@ import {
   mapGitLabReview
 } from './forge-review-mappers'
 import { bitbucketForgeProvider } from './bitbucket-forge-provider'
+import { getGitHubPRLookupRateLimitBlock } from '../github/client/lookup/pr-lookup-rate-limit'
+import { getPRForBranchOutcome } from '../github/client/lookup/pr-for-branch-outcome'
+import { getRepoSlug } from '../github/client/fetch/repo-slug-upstream'
 import { forgeConnectionId, hostedReviewExecutionArgs } from './forge-provider-execution'
 import {
   getHostedReviewLocalGitOptions,

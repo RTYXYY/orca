@@ -1,5 +1,4 @@
 import { existsSync, mkdtempSync } from 'node:fs'
-import { setMainHttpClient } from '../network/http-client'
 import { tmpdir } from 'node:os'
 import type * as Os from 'node:os'
 import { join } from 'node:path'
@@ -11,7 +10,7 @@ let tempHome = ''
 
 async function loadModule() {
   vi.resetModules()
-  const { setSecretStore } = await import('../../shared/secret-store')
+  const { setSecretStore } = await import('../../shared/secure-storage/secret-store')
   setSecretStore({
     isEncryptionAvailable: () => true,
     encryptString: (value) => Buffer.concat([Buffer.from([0x00]), Buffer.from(value)]),
@@ -23,12 +22,6 @@ async function loadModule() {
     return { ...actual, homedir: () => tempHome }
   })
   return import('./server-credential-connection')
-}
-
-async function stubHttp(
-  fetch: (url: string, init?: RequestInit) => Promise<Response>
-): Promise<void> {
-  setMainHttpClient({ fetch, proxySession: () => null })
 }
 
 function userResponse(account: string | null, status = 200): Response {
@@ -64,7 +57,7 @@ describe('Bitbucket Server credential connection', () => {
     const [url, init] = fetchSpy.mock.calls[0] ?? []
     expect(url).toBe('https://bitbucket.example.com/rest/api/1.0/users?limit=1')
     expect(init?.headers).toMatchObject({ Authorization: 'Bearer t0k' })
-    expect(conn.getBitbucketServerConnectionStatus()).toEqual({
+    expect(await conn.getBitbucketServerConnectionStatus()).toEqual({
       configured: true,
       source: 'stored',
       credentialProtection: 'sealed',
@@ -86,7 +79,7 @@ describe('Bitbucket Server credential connection', () => {
     expect(fetchSpy.mock.calls[0]?.[0]).toBe(
       'https://bitbucket.example.com/bitbucket/rest/api/1.0/users?limit=1'
     )
-    expect(conn.getBitbucketServerConnectionStatus().baseUrl).toBe(
+    expect((await conn.getBitbucketServerConnectionStatus()).baseUrl).toBe(
       'https://bitbucket.example.com/bitbucket'
     )
   })
@@ -104,7 +97,7 @@ describe('Bitbucket Server credential connection', () => {
       ok: false,
       error: 'Bitbucket Server rejected this token. Check the token, then try again.'
     })
-    expect(conn.getBitbucketServerConnectionStatus().configured).toBe(false)
+    expect((await conn.getBitbucketServerConnectionStatus()).configured).toBe(false)
   })
 
   it.each([
@@ -149,7 +142,7 @@ describe('Bitbucket Server credential connection', () => {
     process.env.ORCA_BITBUCKET_SERVER_TOKEN = 'env-token'
     const conn = await loadModule()
 
-    expect(conn.getBitbucketServerConnectionStatus()).toEqual({
+    expect(await conn.getBitbucketServerConnectionStatus()).toEqual({
       configured: true,
       source: 'environment',
       credentialProtection: null,
@@ -170,7 +163,7 @@ describe('Bitbucket Server credential connection', () => {
     })
     const coldConn = await loadModule()
 
-    expect(coldConn.getBitbucketServerConnectionStatus().account).toBe('alice')
+    expect((await coldConn.getBitbucketServerConnectionStatus()).account).toBe('alice')
     expect(decryptSpy).not.toHaveBeenCalled()
   })
 
@@ -189,7 +182,7 @@ describe('Bitbucket Server credential connection', () => {
 
     conn.disconnectBitbucketServer()
 
-    expect(conn.getBitbucketServerConnectionStatus().configured).toBe(false)
+    expect((await conn.getBitbucketServerConnectionStatus()).configured).toBe(false)
     expect(existsSync(join(tempHome, '.orca', 'bitbucket-server-credential.enc'))).toBe(false)
   })
 })

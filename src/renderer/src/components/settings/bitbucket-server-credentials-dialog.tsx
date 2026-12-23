@@ -12,8 +12,8 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { preventOutsideDismissWhenDirty } from '@/lib/outside-dismiss-guard'
-import { readIpcErrorMessage } from '@/lib/ipc-error'
+import { preventOutsideDismissWhenDirty } from '@/lib/overlay-interaction/outside-dismiss-guard'
+import { readIpcErrorMessage } from '@/runtime/errors/ipc-error'
 import { translate } from '@/i18n/i18n'
 
 type ConnectState = 'idle' | 'connecting' | 'error'

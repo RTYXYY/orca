@@ -104,17 +104,6 @@ export function useChecksPanelManualRefresh(model: ChecksPanelManualRefreshInput
     const refreshProvider = checksPanelManualRefreshProvider(model)
     let refreshOutcome = 'started'
     setIsRefreshing(true)
-    const breadcrumbBase = () => ({
-      provider: refreshProvider,
-      repoId: repo.id,
-      worktreeId: activeWorktreeId,
-      branch,
-      prCacheKey,
-      prNumber: activeGitLabReview?.number ?? activeBitbucketReview?.number ?? prNumber,
-      prState: activeGitLabReview?.state ?? activeBitbucketReview?.state ?? pr?.state,
-      prChecksStatus: pr?.checksStatus,
-      refreshState: prCacheKey ? useAppStore.getState().prRefreshStates[prCacheKey] : null
-    })
     await runWithFinally(
       async () => {
         try {

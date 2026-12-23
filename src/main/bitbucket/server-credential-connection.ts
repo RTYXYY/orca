@@ -9,7 +9,7 @@ import {
   clearStoredBitbucketServerCredential,
   getBitbucketServerCredentialProtection,
   getStoredBitbucketServerMetadata,
-  hasStoredBitbucketServerCredential,
+  hasStoredBitbucketServerCredentialSync,
   saveBitbucketServerCredential
 } from './server-credential-store'
 import type {
@@ -58,7 +58,7 @@ export async function connectBitbucketServer(
         : 'Could not reach Bitbucket Server. Check the server URL and your connection, then try again.'
     }
   }
-  saveBitbucketServerCredential({ baseUrl, account: result.account, accessToken })
+  await saveBitbucketServerCredential({ baseUrl, account: result.account, accessToken })
   return { ok: true, account: result.account }
 }
 
@@ -66,7 +66,7 @@ export function disconnectBitbucketServer(): void {
   clearStoredBitbucketServerCredential()
 }
 
-export function getBitbucketServerConnectionStatus(): BitbucketServerConnectionStatus {
+export async function getBitbucketServerConnectionStatus(): Promise<BitbucketServerConnectionStatus> {
   if (hasEnvBitbucketServerCredential()) {
     return {
       configured: true,
@@ -76,12 +76,12 @@ export function getBitbucketServerConnectionStatus(): BitbucketServerConnectionS
       baseUrl: getBitbucketServerBaseUrl()
     }
   }
-  if (hasStoredBitbucketServerCredential()) {
+  if (hasStoredBitbucketServerCredentialSync()) {
     const metadata = getStoredBitbucketServerMetadata()
     return {
       configured: true,
       source: 'stored',
-      credentialProtection: getBitbucketServerCredentialProtection(),
+      credentialProtection: await getBitbucketServerCredentialProtection(),
       account: metadata?.account ?? null,
       baseUrl: metadata?.baseUrl ?? null
     }

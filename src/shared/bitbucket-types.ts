@@ -1,5 +1,5 @@
-import type { ExecutionHostId } from './execution-host'
-import type { PRReviewDecision } from './github/pull-request-types'
+import type { ExecutionHostId } from './execution-host/execution-host'
+import type { PRReviewDecision } from './github/pull-requests/pull-request-types'
 
 /** One Bitbucket Data Center pull request row for the task page. */
 export type BitbucketWorkItem = {

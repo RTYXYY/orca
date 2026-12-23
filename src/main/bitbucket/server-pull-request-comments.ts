@@ -1,5 +1,5 @@
-import type { ExecutionHostId } from '../../shared/execution-host'
-import type { PRComment } from '../../shared/github/comment-types'
+import type { ExecutionHostId } from '../../shared/execution-host/execution-host'
+import type { PRComment } from '../../shared/github/comments/comment-types'
 import {
   HostedReviewApiRequestError,
   requestHostedReviewJson
@@ -9,7 +9,11 @@ import {
   getHostedReviewLocalGitOptions,
   type HostedReviewExecutionOptions
 } from '../source-control/hosted-review-git-options'
-import { resolveBitbucketServerAuthConfig, serverAuthHeaders } from './server-auth-config'
+import {
+  type BitbucketServerAuthConfig,
+  resolveBitbucketServerAuthConfig,
+  serverAuthHeaders
+} from './server-auth-config'
 import { bitbucketServerRepoApiPath } from './server-client'
 import { serverErrorMessage } from './server-request-errors'
 import { getBitbucketServerRepoRef } from './server-repository-ref'
@@ -135,7 +139,7 @@ export function mapBitbucketServerComments(
 }
 
 async function fetchPagedValues<T>(
-  config: ReturnType<typeof resolveBitbucketServerAuthConfig>,
+  config: BitbucketServerAuthConfig,
   urlForPage: (start: number) => URL,
   timeoutMs: number
 ): Promise<T[]> {
@@ -182,7 +186,7 @@ function changePath(change: RawChange): string | null {
 type RawActivityEntry = { action?: string; comment?: RawBitbucketServerComment }
 
 async function fetchAllCommentPages(
-  config: ReturnType<typeof resolveBitbucketServerAuthConfig>,
+  config: BitbucketServerAuthConfig,
   repoApiPath: string,
   prNumber: number
 ): Promise<RawBitbucketServerComment[]> {
@@ -246,7 +250,7 @@ export async function getBitbucketServerPRComments(
   connectionId?: string | null,
   options: HostedReviewExecutionOptions = {}
 ): Promise<BitbucketPRCommentResult> {
-  const config = resolveBitbucketServerAuthConfig()
+  const config = await resolveBitbucketServerAuthConfig()
   if (!config.baseUrl || !config.accessToken) {
     return {
       ok: false,

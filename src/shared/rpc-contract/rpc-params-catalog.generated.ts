@@ -974,11 +974,17 @@ import {
 } from './skills/skills-params'
 import { BitbucketConnectParams } from './source-control/bitbucket-params'
 import {
+  BitbucketAddPRTask,
   BitbucketMergePr,
+  BitbucketPRComment,
   BitbucketPRCommentReply,
+  BitbucketPRCommentThreadResolve,
   BitbucketPRComments,
   BitbucketPRLineComment,
-  BitbucketPRList
+  BitbucketPRList,
+  BitbucketPRReviewStatus,
+  BitbucketPRTasks,
+  BitbucketSetPRTaskState
 } from './bitbucket-params'
 import {
   GitAbortOperation,
@@ -1504,6 +1510,10 @@ export const RPC_PARAMS_BY_METHOD = {
   'bitbucket.listPRs': BitbucketPRList,
   'bitbucket.mergePR': BitbucketMergePr,
   'bitbucket.prComments': BitbucketPRComments,
+  'bitbucket.prTasks': BitbucketPRTasks,
+  'bitbucket.resolvePRCommentThread': BitbucketPRCommentThreadResolve,
+  'bitbucket.setPRReviewStatus': BitbucketPRReviewStatus,
+  'bitbucket.setPRTaskState': BitbucketSetPRTaskState,
   'bitbucket.connect': BitbucketConnectParams,
   'bitbucket.disconnect': null,
   'bitbucket.status': null,
